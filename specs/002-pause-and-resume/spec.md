@@ -2,7 +2,7 @@
 
 **Feature branch**: `002-pause-and-resume`
 **Created**: 2026-12-20
-**Status**: Draft - waiting for Gate 1 (human approval of this spec)
+**Status**: Built - waiting for Gate 2 (human review and merge)
 **Input**: Requirement issue "Pause a quest when life interrupts": a parent asks
 that a grown-up can put a quest on hold when dinner interrupts homework, and
 that the child carries on later the same day at the same step with the stars
@@ -65,8 +65,8 @@ home screen.
 
 ### Functional requirements
 
-- **FR-023** (Planned): Grown-ups MUST be able to pause a quest that is in progress, from grown-up mode only; the home screen MUST show the quest as paused until the child carries on or the day ends.
-- **FR-024** (Planned): Carrying on with a paused quest the same day MUST continue at the step where it stopped, keep the stars already earned, start the step timer again from the step's full time and welcome the child back calmly.
+- **FR-023**: Grown-ups MUST be able to pause a quest that is in progress, from grown-up mode only; the home screen MUST show the quest as paused until the child carries on or the day ends.
+- **FR-024**: Carrying on with a paused quest the same day MUST continue at the step where it stopped, keep the stars already earned, start the step timer again from the step's full time and welcome the child back calmly.
 
 ### Key entities
 

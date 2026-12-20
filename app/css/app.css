@@ -131,6 +131,7 @@ h2 { font-size: 1.25rem; margin: 0 0 10px; }
 .quest-card.c-sky { background: var(--sky); border-color: #b9cdfa; }
 .quest-card.c-grape { background: var(--grape); border-color: #d2c3fb; }
 .quest-card.is-done { background: var(--mint); border-color: #b5e6cf; }
+.quest-card.is-paused { background: #f3f1ec; border-color: #b9b2a2; border-style: dashed; }
 .quest-icon { grid-row: span 2; font-size: 2.6rem; width: 64px; height: 64px; display: grid; place-items: center; background: rgba(255, 255, 255, 0.7); border-radius: 18px; }
 .quest-text { display: flex; flex-direction: column; }
 .quest-title { font-size: 1.3rem; font-weight: 800; }
@@ -222,6 +223,9 @@ body[data-mode="parent"] .topbar { background: rgba(244, 246, 251, 0.95); }
 .row { display: flex; align-items: center; gap: 10px; }
 .grow { flex: 1; }
 .num { font-variant-numeric: tabular-nums; font-weight: 800; }
+.rows .row { flex-wrap: wrap; }
+.row-action { flex-basis: 100%; display: flex; justify-content: flex-end; }
+.paused-chip { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 999px; background: #e9ecf5; color: var(--ink); font-weight: 800; white-space: nowrap; }
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
 .stat { background: #f4f6fb; border-radius: 14px; padding: 10px; display: grid; }
 .stat-value { font-size: 1.2rem; font-weight: 800; }

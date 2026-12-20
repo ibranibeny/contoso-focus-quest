@@ -6,15 +6,16 @@ Feature: Pause and resume a quest
   Background:
     Given Raka has the starter quests
 
-  @FR-023 @wip @ui
+  @FR-023 @ui
   Scenario: A grown-up pauses the quest Raka is on
     Given Raka is on the "Do 5 maths problems" step of the "Homework quest"
     When a grown-up pauses the "Homework quest"
     Then the "Homework quest" shows as paused on the home screen
 
-  @FR-024 @wip @ui
+  @FR-024 @ui
   Scenario: A paused quest carries on where it stopped
-    Given Raka paused the "Homework quest" on the "Do 5 maths problems" step
-    When Raka resumes the quest later the same day
-    Then Raka sees "Do 5 maths problems" as the step to do now
+    Given Raka has been on "Do 5 maths problems" of the "Homework quest" for 4 minutes with the timer running
+    And a grown-up pauses the "Homework quest"
+    When Raka carries on with the quest 90 minutes later
+    Then Raka is welcomed back at "Do 5 maths problems" with the full 10 minutes
     And the stars Raka earned before the pause are kept
