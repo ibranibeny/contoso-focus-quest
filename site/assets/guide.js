@@ -1,5 +1,5 @@
 // Focus Quest L400 guide: players, live CI status, small helpers.
-import { DIAGRAMS, LOOP } from './diagrams.js?v=20261220';
+import { DIAGRAMS, LOOP } from './diagrams.js?v=20261220b';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const $ = (s, r = document) => r.querySelector(s);
@@ -87,8 +87,7 @@ function flowPlayer(root, d) {
   svg.append(defs);
   for (const z of d.zones ?? []) {
     svg.append(el('g', { class: `zone ${z.cls ?? ''}` },
-      el('rect', { x: z.x, y: z.y, width: z.w, height: z.h, rx: 14 }),
-      el('text', { x: z.x + 12, y: z.y + 20 }, z.label)));
+      el('rect', { x: z.x, y: z.y, width: z.w, height: z.h, rx: 14 })));
   }
   const edgeEls = {};
   for (const e of d.edges) {
@@ -101,6 +100,8 @@ function flowPlayer(root, d) {
     edgeEls[e.id] = g;
     svg.append(g);
   }
+  // Lane names go above the arrows, with a halo in the lane colour, so a crossing arrow never hides them.
+  for (const z of d.zones ?? []) svg.append(el('g', { class: `zone-label ${z.cls ?? ''}` }, el('text', { x: z.x + 12, y: z.y + 20 }, z.label)));
   const nodeEls = {};
   for (const n of d.nodes) {
     const w = n.w ?? 132; const h = n.h ?? 62;
@@ -126,7 +127,21 @@ function flowPlayer(root, d) {
   const legend = html('div', { class: 'player-legend' }, ...(d.legend ?? []).map(([cls, txt]) => html('span', { class: `pill ${cls}` }, txt)));
   const head = html('div', { class: 'player-head' }, html('h4', {}, d.title), legend);
   root.classList.add('player');
+  if (d.wide) root.classList.add('wide');
   root.append(head, body, dots);
+
+  // Fit every label to its box with this reader's fonts: shrink by up to 15 %, then condense what is left.
+  for (const n of d.nodes) {
+    const w = n.w ?? 132;
+    for (const t of nodeEls[n.id].querySelectorAll('text')) {
+      const room = w - 8 - Number(t.getAttribute('x'));
+      const len = t.getComputedTextLength();
+      if (!(len > room)) continue;
+      const size = parseFloat(getComputedStyle(t).fontSize);
+      t.style.fontSize = `${(size * Math.max(0.85, room / len)).toFixed(2)}px`;
+      if (t.getComputedTextLength() > room) { t.setAttribute('textLength', String(room)); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+    }
+  }
 
   for (const e of d.edges) {
     if (!e.label || e.lp) continue;
@@ -138,15 +153,17 @@ function flowPlayer(root, d) {
     t.setAttribute('y', (m.y - 6).toFixed(1));
   }
 
-  let i = -1; let timer = null; let raf = null; const packets = [];
-  const stepBtns = d.steps.map((s, k) => html('button', { class: 'dot', type: 'button', 'aria-label': `Step ${k + 1}: ${s.t}`, onclick: () => { stop(); show(k); } }, String(k + 1)));
+  let i = -1; let timer = null; let raf = null; let looping = false; const packets = [];
+  // data-autoplay: loops while on screen; the first click on any control hands the player to the reader for good.
+  const own = () => { looping = false; if (root.dataset.autoplay !== undefined) { root.dataset.autoplay = 'off'; side.setAttribute('aria-live', 'polite'); } };
+  const stepBtns = d.steps.map((s, k) => html('button', { class: 'dot', type: 'button', 'aria-label': `Step ${k + 1}: ${s.t}`, onclick: () => { own(); stop(); show(k); } }, String(k + 1)));
   dots.append(...stepBtns);
-  const playBtn = html('button', { class: 'btn small', type: 'button', onclick: () => (timer ? stop() : play()) }, '▶ Play');
+  const playBtn = html('button', { class: 'btn small', type: 'button', onclick: () => { const was = timer; own(); if (was) stop(); else play(); } }, '▶ Play');
   const controls = html('div', { class: 'controls' },
-    html('button', { class: 'btn small', type: 'button', 'aria-label': 'Previous step', onclick: () => { stop(); show(Math.max(0, i - 1)); } }, '◀'),
+    html('button', { class: 'btn small', type: 'button', 'aria-label': 'Previous step', onclick: () => { own(); stop(); show(Math.max(0, i - 1)); } }, '◀'),
     playBtn,
-    html('button', { class: 'btn small', type: 'button', 'aria-label': 'Next step', onclick: () => { stop(); show(Math.min(d.steps.length - 1, i + 1)); } }, '▶▶'),
-    html('button', { class: 'btn small', type: 'button', onclick: () => { stop(); reset(); } }, 'Show all'));
+    html('button', { class: 'btn small', type: 'button', 'aria-label': 'Next step', onclick: () => { own(); stop(); show(Math.min(d.steps.length - 1, i + 1)); } }, '▶▶'),
+    html('button', { class: 'btn small', type: 'button', onclick: () => { own(); stop(); reset(); } }, 'Show all'));
 
   function clearPackets() { for (const p of packets.splice(0)) p.el.remove(); cancelAnimationFrame(raf); }
   function animatePackets() {
@@ -195,21 +212,49 @@ function flowPlayer(root, d) {
         packets.push({ el: c, path, dur: 1800 + Math.random() * 400, offset: 0 });
       }
     }
+    // Narrow screens scroll the stage sideways: keep the active part of the diagram in view.
+    if (onN.size && stage.scrollWidth > stage.clientWidth + 4) {
+      const xs = d.nodes.filter((n) => onN.has(n.id)).map((n) => n.x);
+      const scale = svg.getBoundingClientRect().width / d.w;
+      const left = ((Math.min(...xs) + Math.max(...xs)) / 2) * scale - stage.clientWidth / 2;
+      stage.scrollTo({ left: Math.max(0, left), behavior: reduce() ? 'auto' : 'smooth' });
+    }
     animatePackets();
     stepBtns.forEach((b, j) => (j === k ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')));
     const dl = s.dl ? html('dl', {}, ...s.dl.flatMap(([a, b]) => [html('dt', {}, a), html('dd', { html: b })])) : null;
     side.replaceChildren(...[
-      html('p', { class: 'step-no' }, `Step ${k + 1} of ${d.steps.length}`, s.g ? ' · ' : '', s.g ? html('span', { class: `pill ${s.g}` }, { ok: 'Verified in CI', doc: 'Documented', poc: 'PoC', design: 'Guide design', blueprint: 'Blueprint', human: 'Human gate', agent: 'Agent', platform: 'Platform', signal: 'Signal' }[s.g] ?? s.g) : null),
+      html('p', { class: 'step-no' }, `Step ${k + 1} of ${d.steps.length}`, s.g ? ' · ' : '', s.g ? html('span', { class: `pill ${s.g}` }, { ok: 'Verified in CI', doc: 'Documented', poc: 'PoC', design: 'Guide design', blueprint: 'Blueprint', human: 'Human gate', person: 'You', no: 'Failure path', agent: 'Agent', platform: 'Platform', signal: 'Signal' }[s.g] ?? s.g) : null),
       html('h5', {}, s.t), html('div', { class: 'x', html: s.x }), dl, controls].filter(Boolean));
   }
-  function play() {
+  function play(loop = false) {
+    looping = loop;
     playBtn.textContent = '❚❚ Pause';
     if (i >= d.steps.length - 1) i = -1;
     show(i + 1);
-    timer = setInterval(() => { if (i >= d.steps.length - 1) { stop(); return; } show(i + 1); }, d.speed ?? 5200);
+    timer = setInterval(() => {
+      if (looping && reduce()) { stop(); return; }
+      if (i >= d.steps.length - 1) { if (looping) reset(); else stop(); return; }
+      show(i + 1);
+    }, d.speed ?? 5200);
   }
   function stop() { clearInterval(timer); timer = null; playBtn.textContent = '▶ Play'; }
   reset();
+  if (root.dataset.autoplay !== undefined) {
+    // Reserve the tallest step's height so the page below does not move while it plays.
+    let tallest = side.scrollHeight;
+    for (let k = 0; k < d.steps.length; k += 1) { show(k); tallest = Math.max(tallest, side.scrollHeight); }
+    reset();
+    stage.scrollLeft = 0;
+    side.style.minHeight = `${tallest}px`;
+    side.setAttribute('aria-live', 'off');
+    let visible = false;
+    const sync = () => {
+      if (root.dataset.autoplay === 'off') return;
+      if (visible && !reduce()) { if (!timer) play(true); } else if (timer) stop();
+    };
+    new IntersectionObserver((entries) => { visible = entries[entries.length - 1].isIntersecting; sync(); }, { threshold: 0.3 }).observe(root);
+    addEventListener('fq-motion', sync);
+  }
   return { show, play, stop };
 }
 
@@ -401,7 +446,7 @@ function initStill() {
   if (!b) return;
   const apply = (on) => { document.body.classList.toggle('still', on); b.setAttribute('aria-pressed', String(on)); };
   apply(localStorage.getItem('fq-guide-still') === '1');
-  b.addEventListener('click', () => { const on = !document.body.classList.contains('still'); apply(on); localStorage.setItem('fq-guide-still', on ? '1' : '0'); });
+  b.addEventListener('click', () => { const on = !document.body.classList.contains('still'); apply(on); localStorage.setItem('fq-guide-still', on ? '1' : '0'); dispatchEvent(new Event('fq-motion')); });
 }
 
 initToc();
