@@ -304,7 +304,5 @@ footer { border-top: 1px solid var(--line); padding: 28px 0 60px; color: var(--m
 
 /* Header fit: drop the brand subtitle where space is tight. */
 @media (max-width: 1560px) { .brand small { display: none; } }
-/* Reference markers: separate adjacent sources. */
-sup.ref + sup.ref::before { content: ","; color: var(--muted); margin-right: 1px; }
 /* Long file names in step cards and tables wrap instead of overflowing. */
 .stage-card code, .player-body code, .side code, td code { overflow-wrap: anywhere; }
