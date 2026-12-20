@@ -6,6 +6,7 @@ import * as W from './domain/rewards.js';
 import * as S from './domain/session.js';
 import * as P from './domain/privacy.js';
 import * as REP from './domain/report.js';
+import * as PZ from './domain/pause.js';
 import { ICONS, REWARD_ICONS } from './domain/defaults.js';
 import { load, save, clear, createInitialState, dayKey, ensureDay } from './store.js';
 import { h, s, $ } from './ui/dom.js';
@@ -38,7 +39,7 @@ if (!state && DEMO) {
 
 // Runtime-only values (never persisted).
 const rt = {
-  timer: null, timerStepId: null, timeUpShown: false,
+  timer: null, timerStepId: null, timeUpShown: false, welcome: '',
   focusSinceBreak: 0, focusSinceCheckIn: 0, lastTick: null, lastSave: 0,
   parentUnlocked: false, breakReturn: '#/home', breakTimer: null, resumeAfterBreak: false,
   snoozeBreakUntil: 0, calm: null, route: '', praise: '',
@@ -367,12 +368,13 @@ function renderHome() {
   const cards = state.routines.map((r) => {
     const p = R.progress(r, doneIdsFor(r.id));
     const done = R.isComplete(r, doneIdsFor(r.id));
+    const paused = PZ.isPaused(day.routines[r.id]);
     return h('li', {},
-      h('a', { href: `#/quest/${r.id}`, class: `quest-card c-${r.color ?? 'sun'}${done ? ' is-done' : ''}`, 'data-testid': `quest-${r.id}` },
+      h('a', { href: `#/quest/${r.id}`, class: `quest-card c-${r.color ?? 'sun'}${done ? ' is-done' : ''}${paused ? ' is-paused' : ''}`, 'data-testid': `quest-${r.id}`, 'data-paused': paused ? 'true' : null },
         h('span', { class: 'quest-icon', 'aria-hidden': 'true' }, r.icon ?? '⭐'),
         h('span', { class: 'quest-text' },
           h('span', { class: 'quest-title' }, label(r)),
-          h('span', { class: 'quest-sub' }, done ? `✅ ${t('home.questDone')}` : p.left === 1 ? t('home.oneLeft') : t('home.stepsLeft', { n: p.left }))),
+          h('span', { class: 'quest-sub' }, done ? `✅ ${t('home.questDone')}` : paused ? `⏸ ${t('home.paused')}` : p.left === 1 ? t('home.oneLeft') : t('home.stepsLeft', { n: p.left }))),
         h('span', { class: 'quest-meter', 'aria-hidden': 'true' }, h('span', { class: 'quest-meter-fill', style: null, dataset: { pct: Math.round(p.fraction * 100) } }))));
   });
   const allDone = state.routines.length > 0 && state.routines.every((r) => R.isComplete(r, doneIdsFor(r.id)));
@@ -407,6 +409,7 @@ function renderQuest(id) {
   const routine = routineById(id);
   if (!routine) { go('#/home'); return; }
   setMode('child');
+  if (PZ.isPaused(today().routines[id])) carryOn(routine);
   if (activeQuestId !== id) { rt.timer = null; rt.timerStepId = null; }
   activeQuestId = id;
   const done = doneIdsFor(id);
@@ -422,8 +425,11 @@ function renderQuest(id) {
       : h('button', { id: 'timerStart', class: 'btn timer-start', onclick: startTimer }, `▶ ${t('quest.startTimer')}`),
     h('p', { id: 'timeUp', class: 'time-up', role: 'status' }, '')) : null;
 
+  const welcome = rt.welcome;
+  rt.welcome = '';
   screen(label(routine),
     h('a', { href: '#/home', class: 'back-link' }, '← ', t('quest.back')),
+    welcome ? h('p', { class: 'card notice welcome', 'data-testid': 'welcome-back' }, '👋 ', welcome) : null,
     h('div', { class: 'path', 'aria-hidden': 'true' }, stones),
     h('p', { class: 'muted center', 'data-testid': 'step-progress' }, t('quest.progress', { i: p.done + 1, n: p.total })),
     h('section', { class: `card now-card c-${routine.color ?? 'sun'}`, 'aria-labelledby': 'nowLabel', 'data-testid': 'now-card' },
@@ -445,6 +451,22 @@ function renderQuest(id) {
   rt.praise = '';
   if (rt.timer) drawTimer(now());
   else if (step.minutes) drawStaticTimer(step.minutes);
+}
+
+// FR-024: carry on at the same step with the same stars. The step timer and the
+// check-in and brain-break clocks start again, so the child never comes back to
+// "Time's up" after an interruption.
+function carryOn(routine) {
+  const day = today();
+  day.routines[routine.id] = PZ.resume(day.routines[routine.id], now());
+  rt.timer = null;
+  rt.timerStepId = null;
+  rt.timeUpShown = false;
+  rt.focusSinceBreak = 0;
+  rt.focusSinceCheckIn = 0;
+  rt.welcome = t('quest.welcomeBack', { step: label(R.currentStep(routine, doneIdsFor(routine.id))) });
+  persist();
+  announce(rt.welcome);
 }
 
 function drawStaticTimer(minutes) {
@@ -643,8 +665,15 @@ function renderParent() {
     const p = R.progress(r, doneIdsFor(r.id));
     const fill = h('span', { class: 'meter-fill' });
     fill.style.width = `${Math.round(p.fraction * 100)}%`;
+    const entry = day.routines[r.id];
+    const hold = PZ.isPaused(entry)
+      ? h('span', { class: 'paused-chip', 'data-testid': `paused-${r.id}` }, '⏸ ', t('parent.paused'))
+      : PZ.canPause(r, entry)
+        ? h('button', { class: 'btn mini', type: 'button', 'data-testid': `pause-${r.id}`, 'aria-label': t('parent.pauseQuest', { quest: label(r) }), onclick: () => pauseQuest(r.id) }, '⏸ ', t('parent.pause'))
+        : null;
     return h('li', { class: 'row' }, h('span', { 'aria-hidden': 'true' }, r.icon), h('span', { class: 'grow' }, label(r)),
-      h('span', { class: 'meter wide', 'aria-hidden': 'true' }, fill), h('span', { class: 'num' }, `${p.done}/${p.total}`));
+      h('span', { class: 'meter wide', 'aria-hidden': 'true' }, fill), h('span', { class: 'num' }, `${p.done}/${p.total}`),
+      hold ? h('span', { class: 'row-action' }, hold) : null);
   });
   screen(t('parent.title'),
     h('section', { class: 'card' }, h('h2', {}, t('parent.today')), h('ul', { class: 'rows', role: 'list' }, rows),
@@ -665,6 +694,17 @@ function renderParent() {
       h('a', { class: 'btn tile', href: '#/parent/privacy' }, '🛡️ ', t('parent.privacy')),
       h('button', { class: 'btn tile primary', onclick: () => { rt.parentUnlocked = false; go('#/home'); } }, '🧒 ', t('parent.exit'))),
     h('p', { class: 'muted small disclaimer' }, t('privacy.disclaimer')));
+}
+
+// FR-023: only a grown-up pauses a quest, from the dashboard.
+function pauseQuest(rid) {
+  const day = today();
+  const routine = routineById(rid);
+  day.routines[rid] = PZ.pause(routine, day.routines[rid], now());
+  if (activeQuestId === rid) { rt.timer = null; rt.timerStepId = null; }
+  persist();
+  renderParent();
+  announce(t('parent.pausedNote', { quest: label(routine) }));
 }
 
 function renderRoutineList() {
