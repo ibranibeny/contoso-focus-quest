@@ -1,0 +1,25 @@
+{
+  "name": "contoso-focus-quest",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Focus Quest: a local-first routine helper for children (6-12) with ADHD traits, built with an agentic SDLC - Spec Kit (SDD), Cucumber (BDD), GitHub Copilot and GitHub Actions - plus an Azure reference architecture.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node scripts/serve.mjs app 8080",
+    "test": "npm run test:unit && npm run trace && npm run test:bdd",
+    "test:unit": "node --test \"tests/unit/**/*.test.mjs\"",
+    "test:bdd": "cucumber-js",
+    "test:bdd:domain": "cucumber-js --tags \"@domain and not @wip\"",
+    "trace": "node scripts/trace.mjs",
+    "build:site": "node scripts/build-site.mjs"
+  },
+  "devDependencies": {
+    "@cucumber/cucumber": "13.3.0",
+    "axe-core": "4.14.1",
+    "playwright": "1.58.2"
+  }
+}

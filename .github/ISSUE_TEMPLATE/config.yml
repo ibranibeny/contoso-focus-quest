@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Read the L400 guide
+    url: https://ibranibeny.github.io/contoso-focus-quest/
+    about: How this repository runs an agentic SDLC with SDD and BDD.

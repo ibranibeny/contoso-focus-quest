@@ -1,0 +1,7 @@
+# A human owner reviews every change. Agents never approve or merge.
+*                     @ibranibeny
+/.specify/            @ibranibeny
+/specs/               @ibranibeny
+/features/            @ibranibeny
+/.github/workflows/   @ibranibeny
+/infra/               @ibranibeny

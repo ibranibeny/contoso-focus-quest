@@ -1,0 +1,144 @@
+openapi: 3.1.0
+info:
+  title: Focus Quest Family API (Phase 2 - specified, not built)
+  version: 0.1.0
+  description: |
+    Linked backend of Azure Static Web Apps, hosted on Azure Container Apps.
+    Static Web Apps authenticates parents (Microsoft Entra External ID, custom
+    OpenID Connect provider) and forwards the principal in the
+    `x-ms-client-principal` header. Children never have accounts.
+servers:
+  - url: /api
+security:
+  - swaPrincipal: []
+paths:
+  /families/me:
+    get:
+      summary: Get the signed-in parent's family and consent record
+      responses:
+        '200':
+          description: Family
+          content: { application/json: { schema: { $ref: '#/components/schemas/Family' } } }
+        '404': { description: No family yet }
+    put:
+      summary: Create the family and record guardian consent (FR-020)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [consent]
+              properties:
+                consent: { $ref: '#/components/schemas/Consent' }
+      responses:
+        '201': { description: Created }
+        '400': { description: Consent missing or invalid }
+  /families/me/routines:
+    get:
+      summary: Download quests and rewards
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/RoutineSet' } } } }
+    put:
+      summary: Upload quests and rewards (last writer wins on updatedAt)
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/RoutineSet' } } }
+      responses:
+        '204': { description: Saved }
+        '409': { description: Newer version on the server }
+  /families/me/days/{date}:
+    put:
+      summary: Upload one day's counts (expires after 30 days)
+      parameters:
+        - { name: date, in: path, required: true, schema: { type: string, pattern: '^\d{4}-\d{2}-\d{2}$' } }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/DayCounts' } } }
+      responses:
+        '204': { description: Saved }
+  /helper/breakdown:
+    post:
+      summary: Grown-up AI helper - suggest 3 to 7 steps for a chore (FR-021)
+      description: |
+        Calls Azure OpenAI with a JSON-schema structured output and the default
+        content filters. The request never contains the child's nickname.
+        Medical questions are declined. Nothing is saved by this call.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [task, lang]
+              properties:
+                task: { type: string, maxLength: 120, examples: ['Clean your room'] }
+                lang: { enum: [en, id] }
+      responses:
+        '200':
+          description: Suggested steps (or a refusal)
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, steps]
+                additionalProperties: false
+                properties:
+                  status: { enum: [ok, declined] }
+                  reason: { type: string }
+                  steps:
+                    type: array
+                    maxItems: 7
+                    items:
+                      type: object
+                      required: [text, minutes]
+                      additionalProperties: false
+                      properties:
+                        text: { type: string, maxLength: 60 }
+                        minutes: { type: integer, minimum: 1, maximum: 60 }
+        '429': { description: Rate limited }
+  /speech/token:
+    get:
+      summary: Short-lived Azure AI Speech token for read-aloud (FR-022)
+      description: Exchanged server-side with managed identity; valid about 10 minutes. No key reaches the browser.
+      responses:
+        '200':
+          description: Token
+          content:
+            application/json:
+              schema: { type: object, required: [token, region], properties: { token: { type: string }, region: { type: string } } }
+components:
+  securitySchemes:
+    swaPrincipal:
+      type: apiKey
+      in: header
+      name: x-ms-client-principal
+      description: Injected by Azure Static Web Apps after parent sign-in.
+  schemas:
+    Consent:
+      type: object
+      required: [accepted, termsVersion, at]
+      properties:
+        accepted: { const: true }
+        termsVersion: { type: string }
+        at: { type: string, format: date-time }
+    Family:
+      type: object
+      properties:
+        familyId: { type: string }
+        consent: { $ref: '#/components/schemas/Consent' }
+    RoutineSet:
+      type: object
+      required: [routines, rewards, updatedAt]
+      properties:
+        routines: { type: array, items: { type: object } }
+        rewards: { type: array, items: { type: object } }
+        updatedAt: { type: string, format: date-time }
+    DayCounts:
+      type: object
+      properties:
+        stars: { type: integer, minimum: 0 }
+        completed: { type: integer, minimum: 0 }
+        breaks: { type: integer, minimum: 0 }
+        screenMinutes: { type: integer, minimum: 0 }
+        checkIns: { type: object, properties: { onTask: { type: integer }, distracted: { type: integer }, help: { type: integer } } }

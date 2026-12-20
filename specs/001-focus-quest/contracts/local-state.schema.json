@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ibranibeny.github.io/contoso-focus-quest/contracts/local-state.schema.json",
+  "title": "Focus Quest on-device document (focusquest.v1)",
+  "type": "object",
+  "required": ["version", "profile", "settings", "routines", "rewards", "wallet", "progress"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "const": 1 },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "nickname": { "type": "string", "maxLength": 20, "pattern": "^[\\p{L}\\p{M} '\\-]*$" } }
+    },
+    "settings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "lang": { "enum": ["en", "id"] },
+        "sound": { "type": "boolean" },
+        "readAloud": { "type": "boolean" },
+        "calmMode": { "type": "boolean" },
+        "checkInMinutes": { "enum": [0, 3, 5, 10] },
+        "brainBreakMinutes": { "enum": [0, 10, 15, 20] },
+        "dailyCapMinutes": { "enum": [0, 30, 45, 60, 90] },
+        "stepsPerStar": { "enum": [1, 2, 3] }
+      }
+    },
+    "routines": { "type": "array", "items": { "$ref": "#/$defs/routine" } },
+    "rewards": { "type": "array", "items": { "$ref": "#/$defs/reward" } },
+    "wallet": {
+      "type": "object",
+      "properties": {
+        "stars": { "type": "integer", "minimum": 0 },
+        "redeemed": { "type": "array", "items": { "type": "object", "properties": { "rewardId": { "type": "string" }, "cost": { "type": "integer" }, "at": { "type": "number" } } } }
+      }
+    },
+    "progress": { "type": "object", "propertyNames": { "pattern": "^\\d{4}-\\d{2}-\\d{2}$" }, "additionalProperties": { "$ref": "#/$defs/day" } },
+    "report": { "type": "object", "properties": { "goals": { "type": "array", "maxItems": 3, "items": { "type": "string" } } } }
+  },
+  "$defs": {
+    "step": {
+      "type": "object",
+      "required": ["id", "minutes"],
+      "properties": {
+        "id": { "type": "string" }, "icon": { "type": "string" }, "key": { "type": "string" },
+        "text": { "type": "string", "maxLength": 60 }, "minutes": { "type": "integer", "minimum": 1, "maximum": 60 },
+        "focus": { "type": "boolean" }, "kind": { "enum": ["break"] }
+      }
+    },
+    "routine": {
+      "type": "object",
+      "required": ["id", "steps"],
+      "properties": {
+        "id": { "type": "string" }, "icon": { "type": "string" }, "key": { "type": "string" }, "title": { "type": "string", "maxLength": 30 },
+        "text": { "type": "string", "maxLength": 30 }, "color": { "enum": ["sun", "sky", "grape"] },
+        "steps": { "type": "array", "minItems": 1, "maxItems": 12, "items": { "$ref": "#/$defs/step" } }
+      }
+    },
+    "reward": {
+      "type": "object",
+      "required": ["id", "cost"],
+      "properties": { "id": { "type": "string" }, "icon": { "type": "string" }, "key": { "type": "string" }, "text": { "type": "string", "maxLength": 50 }, "cost": { "type": "integer", "minimum": 1, "maximum": 200 } }
+    },
+    "day": {
+      "type": "object",
+      "properties": {
+        "routines": { "type": "object" }, "stars": { "type": "integer", "minimum": 0 }, "completed": { "type": "integer", "minimum": 0 },
+        "checkIns": { "type": "object", "properties": { "onTask": { "type": "integer" }, "distracted": { "type": "integer" }, "help": { "type": "integer" } } },
+        "breaks": { "type": "integer", "minimum": 0 }, "screenMs": { "type": "number", "minimum": 0 }
+      }
+    }
+  }
+}

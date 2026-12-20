@@ -1,0 +1,46 @@
+name: Requirement
+description: Propose a change to what Focus Quest does. The requirements agent drafts the spec and scenarios.
+title: "[requirement] "
+labels: ["requirement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Describe the need, not the solution. Do not include a child's real name, school or health information.
+  - type: dropdown
+    id: who
+    attributes:
+      label: Who needs this?
+      options: [Child, Parent or caregiver, Teacher, Clinician advisor, Team]
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem happens today?
+      placeholder: "Raka forgets the last step of the bedtime routine because..."
+    validations:
+      required: true
+  - type: textarea
+    id: examples
+    attributes:
+      label: Examples (Given / When / Then)
+      description: Concrete examples help the team agree on the rule (example mapping).
+      placeholder: |
+        Given ...
+        When ...
+        Then ...
+  - type: input
+    id: evidence
+    attributes:
+      label: Evidence or source (optional)
+      description: Guideline, study or observation that supports - or argues against - this idea.
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Child-safety check
+      options:
+        - label: This does not ask the app to diagnose, treat or cure anything.
+          required: true
+        - label: This does not need random rewards, ads, tracking or a chat with the child.
+          required: true
