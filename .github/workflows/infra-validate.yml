@@ -1,0 +1,35 @@
+name: infra-validate
+
+# Compiles the Phase 2 Azure blueprint on every change to infra/.
+# It does not sign in to Azure and deploys nothing.
+
+on:
+  pull_request:
+    paths: ["infra/**", ".github/workflows/infra-validate.yml"]
+  push:
+    branches: [main]
+    paths: ["infra/**", ".github/workflows/infra-validate.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  bicep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build the Bicep files (the linter runs as part of build)
+        run: |
+          if ! command -v bicep >/dev/null 2>&1; then
+            az bicep install
+            export PATH="$HOME/.azure/bin:$PATH"
+          fi
+          bicep --version
+          bicep build infra/main.bicep --stdout > /dev/null
+          bicep build-params infra/main.bicepparam --stdout > /dev/null
+          echo "Bicep compiled: infra/main.bicep" >> "$GITHUB_STEP_SUMMARY"

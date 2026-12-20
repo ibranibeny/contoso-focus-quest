@@ -1,0 +1,160 @@
+name: ci
+
+# Quality gates for every pull request, and deployment of main to GitHub Pages.
+# Order matters: unit rules -> traceability (spec <-> scenarios) -> BDD in a real
+# browser with accessibility checks. Deployment only runs after all of them pass.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  verify:
+    name: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      pull-requests: write # only used to comment the failure summary on a PR
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps chromium
+
+      - name: Gate 1 - unit tests (domain rules)
+        run: |
+          mkdir -p reports
+          set -o pipefail
+          node --test \
+            --test-reporter=spec --test-reporter-destination=stdout \
+            --test-reporter=junit --test-reporter-destination=reports/unit-junit.xml \
+            "tests/unit/**/*.test.mjs" 2>&1 | tee reports/unit-output.txt
+
+      - name: Gate 2 - traceability (every FR has a scenario)
+        run: |
+          set -o pipefail
+          npm run trace 2>&1 | tee reports/trace-output.txt
+
+      - name: Gate 3 - BDD scenarios (Cucumber + Playwright + axe-core)
+        run: |
+          set -o pipefail
+          npm run test:bdd 2>&1 | tee reports/bdd-output.txt
+
+      - name: Write the run summary
+        if: always()
+        run: |
+          {
+            echo "## Focus Quest quality gates"
+            echo ""
+            echo "| Gate | Result |"
+            echo "|---|---|"
+            echo "| Unit tests | $(grep -Eo 'pass [0-9]+' reports/unit-output.txt | tail -1 || echo 'not run') / $(grep -Eo 'fail [0-9]+' reports/unit-output.txt | tail -1 || echo '-') |"
+            echo "| Traceability | $(tail -1 reports/trace-output.txt 2>/dev/null || echo 'not run') |"
+            echo "| BDD | $(grep -E '^[0-9]+ scenarios? \(' reports/bdd-output.txt | tail -1 || echo 'not run') |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          cat reports/traceability.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+
+      - name: Annotate the failed gate (shown on the run page and through the API)
+        if: failure()
+        run: |
+          # Gates run in order, so the last output file belongs to the gate that failed.
+          last=""
+          for f in unit trace bdd; do
+            if [ -f "reports/$f-output.txt" ]; then last="$f"; fi
+          done
+          if [ -n "$last" ]; then
+            body=$(tail -n 60 "reports/$last-output.txt" \
+              | sed -e 's/\x1b\[[0-9;]*m//g' -e 's/%/%25/g' -e 's/\r/%0D/g' \
+              | awk 'BEGIN { ORS = "%0A" } { print }')
+            echo "::error title=Gate failed - ${last}::${body}"
+          fi
+
+      - name: Comment the failure summary on the pull request
+        if: failure() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          {
+            echo "### CI failed - last lines of each gate"
+            for f in unit trace bdd; do
+              if [ -f "reports/$f-output.txt" ]; then
+                echo ""; echo "<details><summary>$f</summary>"; echo ""; echo '```'
+                tail -n 60 "reports/$f-output.txt"
+                echo '```'; echo "</details>"
+              fi
+            done
+          } > reports/failure-comment.md
+          gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body-file reports/failure-comment.md
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reports
+          path: reports/
+          retention-days: 14
+
+  deploy:
+    name: deploy to GitHub Pages
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # push the built site to the gh-pages branch
+    concurrency:
+      group: pages-deploy
+      cancel-in-progress: false
+    environment:
+      name: production
+      url: https://ibranibeny.github.io/contoso-focus-quest/
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - name: Download the reports of this run
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: reports
+          path: reports
+
+      - name: Assemble the site (guide + app + reports)
+        run: node scripts/build-site.mjs
+
+      - name: Publish to the gh-pages branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd _site
+          git init -q -b gh-pages
+          git add -A
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -q -m "Deploy ${GITHUB_SHA::7} (run ${GITHUB_RUN_ID})"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
+          echo "Published ${GITHUB_SHA::7} to gh-pages" >> "$GITHUB_STEP_SUMMARY"
