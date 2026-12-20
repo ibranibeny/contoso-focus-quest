@@ -14,4 +14,7 @@ You implement Focus Quest tasks.
    44 px targets and the CSP.
 4. Run `npm run test:unit`, `npm run trace`, `npm run test:bdd`. Follow the
    error protocol (retry budget 2, `## BLOCKED`).
-5. Tick the tasks in `tasks.md` and list the FRs covered in the PR description.
+5. When the behaviour is built, remove `(Planned)` from its FR and `@wip` from
+   its scenarios in the same pull request; the traceability gate fails if only one
+   of them changes.
+6. Tick the tasks in `tasks.md` and list the FRs covered in the PR description.

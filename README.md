@@ -13,6 +13,7 @@ task?" check-ins, movement breaks and natural stopping points.
 - **L400 guide** (architecture, animated workflows, every stage explained):
   https://ibranibeny.github.io/contoso-focus-quest/
 - **Live app**: https://ibranibeny.github.io/contoso-focus-quest/app/
+- **Hands-on guidance** (14 labs, do it yourself): https://ibranibeny.github.io/contoso-focus-quest/hands-on.html
   (add `?demo=1` for sample data; demo data is kept separate from a family's own data)
 - **Latest BDD report** (published by CI): https://ibranibeny.github.io/contoso-focus-quest/reports/bdd-report.html
 

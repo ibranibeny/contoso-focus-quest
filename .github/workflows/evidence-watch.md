@@ -25,7 +25,7 @@ safe-outputs:
     title-prefix: "[evidence-watch] "
     labels: [evidence]
     max: 1
-    expires: 30
+    expires: 30d
 timeout-minutes: 15
 ---
 

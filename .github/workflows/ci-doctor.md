@@ -21,7 +21,7 @@ safe-outputs:
     title-prefix: "[ci-doctor] "
     labels: [ci-failure]
     max: 1
-    expires: 7
+    expires: 7d
 timeout-minutes: 15
 ---
 

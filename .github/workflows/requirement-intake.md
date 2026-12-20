@@ -46,11 +46,14 @@ Then:
 - If the request is ambiguous, use `add-comment` with at most three
   `[NEEDS CLARIFICATION]` questions. Stop.
 - Otherwise edit `spec.md`: add or change user stories, `FR-NNN` items (next free
-  number) and success criteria. Cite the evidence level from `research.md`, or
+  number across all `specs/*/spec.md`, each marked `(Planned)` right after its ID)
+  and success criteria. Cite the evidence level from `research.md`, or
   add a research note with sources for new evidence (both for and against).
 - Write declarative Gherkin scenarios in `features/` tagged with the new
   `@FR-NNN` (follow `.github/instructions/features.instructions.md`). Tag them
-  `@wip` because they are not built yet.
+  `@wip` because they are not built yet. The traceability gate accepts a
+  `(Planned)` requirement only when it has `@wip` scenarios and no runnable ones,
+  so the spec pull request can pass CI before any code exists.
 - Run `npm run trace` and include its output in the pull request body.
 
 The pull request body lists: the issue, the FRs added or changed, the

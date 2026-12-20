@@ -12,6 +12,7 @@ await writeFile('_site/.nojekyll', '');
 await writeFile('_site/version.json', JSON.stringify({
   commit: process.env.GITHUB_SHA ?? 'local',
   run: process.env.GITHUB_RUN_ID ?? null,
+  repo: process.env.GITHUB_REPOSITORY ?? null,
   builtAt: new Date().toISOString(),
 }, null, 2));
 console.log('Site assembled in _site/');

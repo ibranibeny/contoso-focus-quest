@@ -1,5 +1,5 @@
 // Focus Quest L400 guide: players, live CI status, small helpers.
-import { DIAGRAMS, LOOP } from './diagrams.js';
+import { DIAGRAMS, LOOP } from './diagrams.js?v=20261220';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const $ = (s, r = document) => r.querySelector(s);
@@ -30,9 +30,10 @@ function initToc() {
   const links = $$('.toc a');
   const targets = links.map((a) => $(a.getAttribute('href'))).filter(Boolean);
   const bar = $('.progress');
+  if (!bar && !links.length) return;
   const onScroll = () => {
     const h = document.documentElement;
-    bar.style.width = `${(h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight)) * 100}%`;
+    if (bar) bar.style.width = `${(h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight)) * 100}%`;
     let current = targets[0];
     for (const t of targets) if (t.getBoundingClientRect().top < 120) current = t;
     for (const a of links) a.classList.toggle('active', a.getAttribute('href') === `#${current?.id}`);
@@ -198,7 +199,7 @@ function flowPlayer(root, d) {
     stepBtns.forEach((b, j) => (j === k ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')));
     const dl = s.dl ? html('dl', {}, ...s.dl.flatMap(([a, b]) => [html('dt', {}, a), html('dd', { html: b })])) : null;
     side.replaceChildren(...[
-      html('p', { class: 'step-no' }, `Step ${k + 1} of ${d.steps.length}`, s.g ? ' · ' : '', s.g ? html('span', { class: `pill ${s.g}` }, { ok: 'Verified in CI', doc: 'Documented', poc: 'PoC', design: 'Guide design', human: 'Human gate', agent: 'Agent', platform: 'Platform', signal: 'Signal' }[s.g] ?? s.g) : null),
+      html('p', { class: 'step-no' }, `Step ${k + 1} of ${d.steps.length}`, s.g ? ' · ' : '', s.g ? html('span', { class: `pill ${s.g}` }, { ok: 'Verified in CI', doc: 'Documented', poc: 'PoC', design: 'Guide design', blueprint: 'Blueprint', human: 'Human gate', agent: 'Agent', platform: 'Platform', signal: 'Signal' }[s.g] ?? s.g) : null),
       html('h5', {}, s.t), html('div', { class: 'x', html: s.x }), dl, controls].filter(Boolean));
   }
   function play() {
@@ -242,6 +243,7 @@ function glyph(name, x, y) {
 
 // ---------- SDLC loop ----------
 function loopPlayer(root) {
+  if (!root) return;
   const R = 190; const cx = 260; const cy = 250;
   const svg = el('svg', { viewBox: '-50 0 620 500', role: 'group', 'aria-label': 'The agentic SDLC loop. Choose a stage.' });
   const defs = el('defs', {}, el('linearGradient', { id: 'ringGrad', x1: 0, y1: 0, x2: 1, y2: 1 },
@@ -359,21 +361,24 @@ function countJunit(xml) {
   return { total: cases.length, failed, skipped, passed: cases.length - failed - skipped };
 }
 async function initLive() {
+  if (!document.querySelector('#liveBdd, #liveUnit, #liveTrace, #liveCommit, #traceTable')) return;
   const set = (id, v) => { const n = document.getElementById(id); if (n) n.textContent = v; };
   try {
     const v = JSON.parse(await fetchText('version.json'));
     const sha = String(v.commit ?? '').slice(0, 7);
     const when = v.builtAt ? new Date(v.builtAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) : '';
     const a = document.getElementById('liveCommit');
-    if (a && sha && sha !== 'local') { a.textContent = sha; a.href = `https://github.com/ibranibeny/contoso-focus-quest/commit/${v.commit}`; }
-    if (v.run) { const r = document.getElementById('liveRun'); if (r) { r.href = `https://github.com/ibranibeny/contoso-focus-quest/actions/runs/${v.run}`; r.hidden = false; } }
+    const repo = /^[\w.-]+\/[\w.-]+$/.test(v.repo ?? '') ? v.repo : 'ibranibeny/contoso-focus-quest';
+    if (a && sha && sha !== 'local') { a.textContent = sha; a.href = `https://github.com/${repo}/commit/${v.commit}`; }
+    if (v.run) { const r = document.getElementById('liveRun'); if (r) { r.href = `https://github.com/${repo}/actions/runs/${v.run}`; r.hidden = false; } }
     set('liveWhen', when);
   } catch { set('liveWhen', 'not deployed by CI yet'); }
   try { const b = countJunit(await fetchText('reports/bdd-junit.xml')); set('liveBdd', `${b.passed}/${b.total}`); document.getElementById('liveBdd')?.closest('.stat')?.classList.add('live'); } catch { /* keep snapshot */ }
   try { const u = countJunit(await fetchText('reports/unit-junit.xml')); set('liveUnit', `${u.passed}/${u.total}`); document.getElementById('liveUnit')?.closest('.stat')?.classList.add('live'); } catch { /* keep snapshot */ }
   try {
     const t = JSON.parse(await fetchText('reports/traceability.json'));
-    const p1 = t.requirements.filter((r) => !r.phase2);
+    const notBuilt = (r) => r.phase2 || r.planned;
+    const p1 = t.requirements.filter((r) => !notBuilt(r));
     const covered = p1.filter((r) => r.scenarios.length > 0).length;
     set('liveTrace', `${covered}/${p1.length}`);
     document.getElementById('liveTrace')?.closest('.stat')?.classList.add('live');
@@ -381,8 +386,8 @@ async function initLive() {
     if (body) {
       body.replaceChildren(...t.requirements.map((r) => {
         const tr = document.createElement('tr');
-        const status = r.phase2 ? (r.wip.length ? 'Specified (@wip)' : 'Gap') : (r.scenarios.length ? 'Covered' : 'Gap');
-        tr.innerHTML = `<td><code>${r.id}</code></td><td>${r.text.replace(/</g, '&lt;')}</td><td class="num">${r.scenarios.length}</td><td class="num">${r.wip.length}</td><td class="num">${r.unit}</td><td>${status === 'Covered' ? '<span class="pill ok">Covered</span>' : status === 'Gap' ? '<span class="pill no">Gap</span>' : '<span class="pill poc">Specified</span>'}</td>`;
+        const status = notBuilt(r) ? (r.wip.length ? (r.planned ? 'Planned' : 'Specified (@wip)') : 'Gap') : (r.scenarios.length ? 'Covered' : 'Gap');
+        tr.innerHTML = `<td><code>${r.id}</code></td><td>${r.text.replace(/</g, '&lt;')}</td><td class="num">${r.scenarios.length}</td><td class="num">${r.wip.length}</td><td class="num">${r.unit}</td><td>${status === 'Covered' ? '<span class="pill ok">Covered</span>' : status === 'Gap' ? '<span class="pill no">Gap</span>' : `<span class="pill poc">${status === 'Planned' ? 'Planned' : 'Specified'}</span>`}</td>`;
         return tr;
       }));
       set('traceSource', `Loaded from the CI report of this deployment (${new Date(t.generatedAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}).`);
@@ -403,7 +408,7 @@ initToc();
 initCopy();
 initStill();
 loopPlayer($('#loop'));
-for (const box of $$('[data-diagram]')) flowPlayer(box, DIAGRAMS[box.dataset.diagram]);
+for (const box of $$('[data-diagram]')) if (DIAGRAMS[box.dataset.diagram]) flowPlayer(box, DIAGRAMS[box.dataset.diagram]);
 initExampleMap();
 initFilters();
 initLightbox();

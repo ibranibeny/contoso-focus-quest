@@ -23,7 +23,8 @@ npm start                          # http://127.0.0.1:8080/
 1. Specs live in `specs/NNN-name/` (Spec Kit layout). Requirements are
    `FR-NNN`, success criteria `SC-NNN`.
 2. Every FR gets Gherkin scenarios in `features/` tagged `@FR-NNN` before code.
-   Phase 2 scenarios are tagged `@wip` until built.
+   Phase 2 and `(Planned)` requirements have `@wip` scenarios until built; the
+   building pull request removes the marker and the `@wip` tags together.
 3. Domain rules are pure functions in `app/js/domain/` with unit tests in
    `tests/unit/`. The UI layer (`app/js/main.js`) stays thin.
 4. Run all three gates before you declare a task done.
