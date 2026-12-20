@@ -15,7 +15,7 @@ test('FR-005 fade plan: one star every N steps', () => {
 
 test('FR-005 no randomness in reward rules (constitution principle III)', async () => {
   const src = await readFile(new URL('../../app/js/domain/rewards.js', import.meta.url), 'utf8');
-  assert.doesNotMatch(src, /Math\.random|getRandomValues|randomUUID/);
+  assert.doesNotMatch(src, /Math\.random|getRandomValues|randomUUID|randomInt/);
 });
 
 test('FR-006 swapping needs a grown-up and enough stars', () => {

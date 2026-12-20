@@ -10,8 +10,8 @@
 <meta property="og:image" content="https://ibranibeny.github.io/contoso-focus-quest/img/og.png">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="app/icons/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/guide.css?v=41513e8234">
-<script type="module" src="assets/guide.js?v=41513e8234"></script>
+<link rel="stylesheet" href="assets/guide.css?v=4b6d26fad6">
+<script type="module" src="assets/guide.js?v=4b6d26fad6"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -27,6 +27,7 @@
       <a href="#walkthrough">6 Walkthrough</a>
       <a href="#governance">7 Governance</a>
       <a href="#sources">Sources</a>
+      <a href="hands-on.html">Hands-on</a>
     </nav>
     <button class="btn small still-toggle" id="stillToggle" type="button" aria-pressed="false" title="Stop moving parts in the diagrams">Reduce motion</button>
   </div>
@@ -42,13 +43,14 @@
    <p class="lead"><b>Focus Quest</b> is a calm, visual routine helper for children aged 6-12 with ADHD traits and the grown-ups around them. It was specified first, described with executable examples, built and verified through GitHub, and published by a pipeline that only deploys when every gate is green. Phase 2 adds an Azure reference architecture.</p>
    <div class="btn-row">
     <a class="btn primary" href="app/">Open the live app</a>
+    <a class="btn" href="hands-on.html">Hands-on labs</a>
     <a class="btn" href="https://github.com/ibranibeny/contoso-focus-quest">Repository</a>
     <a class="btn" href="reports/bdd-report.html">BDD report (CI)</a>
     <a class="btn" href="reports/traceability.md">Traceability (CI)</a>
    </div>
    <div class="status" aria-label="Evidence from the CI run that deployed this site">
     <div class="stat"><b id="liveBdd">51/51</b><span>BDD scenarios passed</span></div>
-    <div class="stat"><b id="liveUnit">31/31</b><span>unit tests passed</span></div>
+    <div class="stat"><b id="liveUnit">38/38</b><span>unit tests passed</span></div>
     <div class="stat"><b id="liveTrace">19/19</b><span>phase 1 requirements traced</span></div>
     <div class="stat"><b>7</b><span>stages · 3 human gates</span></div>
    </div>
@@ -515,7 +517,7 @@ You implement Focus Quest tasks.
     <span class="k">title-prefix</span>: <span class="s">"[ci-doctor] "</span>
     <span class="k">labels</span>: [ci-failure]
     <span class="k">max</span>: 1
-    <span class="k">expires</span>: 7
+    <span class="k">expires</span>: 7d
 <span class="k">timeout-minutes</span>: 15
 ---</code></pre></details>
   </div>
@@ -584,7 +586,7 @@ You implement Focus Quest tasks.
       <span class="k">cancel-in-progress</span>: false
     <span class="k">environment</span>:
       <span class="k">name</span>: production
-      <span class="k">url</span>: https://ibranibeny.github.io/contoso-focus-quest/
+      <span class="k">url</span>: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
     <span class="k">steps</span>:
       - <span class="k">uses</span>: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         <span class="k">with</span>:
@@ -650,7 +652,7 @@ You implement Focus Quest tasks.
     <span class="k">title-prefix</span>: <span class="s">"[evidence-watch] "</span>
     <span class="k">labels</span>: [evidence]
     <span class="k">max</span>: 1
-    <span class="k">expires</span>: 30</code></pre></details>
+    <span class="k">expires</span>: 30d</code></pre></details>
   </div>
  </article>
  </div>
