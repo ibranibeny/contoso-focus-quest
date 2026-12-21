@@ -1,0 +1,704 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One prompt, the whole loop: an app scenario for the Focus Quest agentic SDLC (L400)</title>
+<meta name="description" content="A parent asks for a way to pause a quest at dinner. One Requirement issue starts the agents: spec (SDD), executable examples (BDD), test-first build, gates and deployment, with people deciding at the gates. Rehearsed on a real pull request, with a demo film and a pop-up for every agent.">
+<meta property="og:title" content="One prompt, the whole loop (Focus Quest, L400)">
+<meta property="og:description" content="A parent asks for a way to pause a quest at dinner. One Requirement issue starts the agents: spec (SDD), executable examples (BDD), test-first build, gates and deployment, with people deciding at the gates. Rehearsed on a real pull request, with a demo film and a pop-up for every agent.">
+<meta property="og:image" content="https://ibranibeny.github.io/contoso-focus-quest/img/og.png">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="app/icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/guide.css?v=993e4dac49">
+<script type="module" src="assets/guide.js?v=993e4dac49"></script>
+</head>
+<body class="ho">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="index.html"><img src="app/icons/icon-192.png" alt="" width="34" height="34"><span>Focus Quest<small>One prompt · app scenario · L400</small></span></a>
+    <nav class="toc" aria-label="Sections">
+      <a href="#scenario">Scenario</a>
+      <a href="#prompt">The prompt</a>
+      <a href="#run">The run</a>
+      <a href="#agents">Agents</a>
+      <a href="#artifacts">Outputs</a>
+      <a href="#finding">Finding</a>
+      <a href="#setup">Set it up</a>
+      <a href="#status">Proven?</a>
+      <a href="#sources">Sources</a>
+    </nav>
+    <button class="btn small still-toggle" id="stillToggle" type="button" aria-pressed="false" title="Stop moving parts in the diagram">Reduce motion</button>
+  </div>
+  <div class="progress" aria-hidden="true"></div>
+</header>
+<main id="main">
+
+<section class="hero" id="top">
+ <div class="wrap">
+  <span class="kicker">App scenario · L400 · 20 December 2026</span>
+  <h1>One prompt, the whole loop: a parent asks for "pause", agents specify, test and build it, and people decide at the gates</h1>
+  <p class="lead">Raka (8) is halfway through his Homework quest in Focus Quest when dinner is ready. His mum, Sari, asks for one thing: a way to pause the quest and carry on later. This page follows that single request through the agentic SDLC: a specification (SDD), executable examples (BDD), a test-first build, the CI gates and the deployment. Everything after the prompt is done by agents and by GitHub, except the decisions GitHub's own rules keep for people. The run was rehearsed on <a href="https://github.com/ibranibeny/contoso-focus-quest/pull/2">draft pull request #2</a>, so the files, test output and CI results below are real.</p>
+  <div class="btn-row">
+    <a class="btn primary" href="#film">Watch the demo film</a>
+    <a class="btn" href="#flow">Explore the workflow</a>
+    <a class="btn" href="#scenario">See the app before and after</a>
+    <a class="btn" href="https://github.com/ibranibeny/contoso-focus-quest/pull/2">Draft pull request #2</a>
+    <a class="btn" href="hands-on.html">Hands-on labs</a>
+    <a class="btn" href="index.html">L400 guide</a>
+  </div>
+  <div class="status" aria-label="This scenario in numbers"><div class="stat"><b>1</b><span>prompt: a Requirement issue</span></div><div class="stat"><b>2</b><span>human gates for this app (3 on Azure)</span></div><div class="stat"><b>11</b><span>files the agents change, +383 lines</span></div><div class="stat"><b>2 of 2</b><span>CI runs green on the rehearsal PR</span></div></div>
+  <div class="note warn"><strong>A rehearsal, not a Copilot run</strong>An AI assistant produced each agent's output by following this repository's agent instructions, so that the real gates could check it. Copilot cloud agent and the agentic workflows have not run this change. Section 7 lists what is proven and what is not. Focus Quest is a routine helper; it does not diagnose or treat ADHD.</div>
+ </div>
+</section>
+
+<section class="part" id="scenario"><div class="wrap">
+ <span class="kicker">1 · The app scenario</span>
+ <h2>Monday, 18:14: dinner interrupts the Homework quest</h2>
+ <p class="lead">Interruptions are part of family life. Today the app has no way to say "we will finish this later", so after dinner Raka comes back to a timer that has run out. The quest looks failed, though nothing went wrong. All screens are real captures of the app on a phone-sized screen with a simulated clock.</p>
+ <h3>Today</h3>
+ <div class="shots"><figure class="shot"><div class="phone"><img src="img/screens/op-1-before-on-task.webp" data-shot="op-1-before-on-task" alt="18:14 · on task: Raka is on &quot;Do 5 maths problems&quot; with 6 minutes left when dinner is ready." loading="lazy" width="585" height="1266"></div><figcaption><b>18:14 · on task</b>Raka is on "Do 5 maths problems" with 6 minutes left when dinner is ready.<br><span class="pill no">Today's app (main)</span></figcaption></figure><figure class="shot"><div class="phone"><img src="img/screens/op-2-before-times-up.webp" data-shot="op-2-before-times-up" alt="19:44 · after dinner: The tablet slept on the quest. He comes back to 0:00 and &quot;Time&#x27;s up!&quot;." loading="lazy" width="585" height="1266"></div><figcaption><b>19:44 · after dinner</b>The tablet slept on the quest. He comes back to 0:00 and "Time's up!".<br><span class="pill no">Today's app (main)</span></figcaption></figure><figure class="shot"><div class="phone"><img src="img/screens/op-3-before-no-pause.webp" data-shot="op-3-before-no-pause" alt="Grown-up dashboard: Sari can see the quest but has no way to put it on hold." loading="lazy" width="585" height="1266"></div><figcaption><b>Grown-up dashboard</b>Sari can see the quest but has no way to put it on hold.<br><span class="pill no">Today's app (main)</span></figcaption></figure></div>
+ <h3>What the family needs</h3>
+ <ul>
+  <li>Only a grown-up can pause a quest, so the child cannot skip work by pausing.</li>
+  <li>After the pause the child carries on <b>at the same step</b>, the same day, with every star already earned.</li>
+  <li>No "Time's up" after an interruption: the step's time starts again, calmly, with a welcome back.</li>
+  <li>Nothing new is stored about the child, and both languages (English, Bahasa Indonesia) get the new text.</li>
+ </ul>
+ <h3>After the run</h3>
+ <div class="shots"><figure class="shot"><div class="phone"><img src="img/screens/op-4-after-pause-button.webp" data-shot="op-4-after-pause-button" alt="18:14 · Pause: Each quest in progress has a Pause button in grown-up mode." loading="lazy" width="585" height="1266"></div><figcaption><b>18:14 · Pause</b>Each quest in progress has a Pause button in grown-up mode.<br><span class="pill ok">After the run (PR #2 build)</span></figcaption></figure><figure class="shot"><div class="phone"><img src="img/screens/op-5-after-paused.webp" data-shot="op-5-after-paused" alt="Paused: The dashboard confirms it; nothing else changes." loading="lazy" width="585" height="1266"></div><figcaption><b>Paused</b>The dashboard confirms it; nothing else changes.<br><span class="pill ok">After the run (PR #2 build)</span></figcaption></figure><figure class="shot"><div class="phone"><img src="img/screens/op-6-after-home-paused.webp" data-shot="op-6-after-home-paused" alt="Home after dinner: The card says &quot;Paused · tap to carry on&quot; with his progress kept." loading="lazy" width="585" height="1266"></div><figcaption><b>Home after dinner</b>The card says "Paused · tap to carry on" with his progress kept.<br><span class="pill ok">After the run (PR #2 build)</span></figcaption></figure><figure class="shot"><div class="phone"><img src="img/screens/op-7-after-welcome-back.webp" data-shot="op-7-after-welcome-back" alt="19:44 · welcome back: Same step, full 10 minutes, the star he earned still there." loading="lazy" width="585" height="1266"></div><figcaption><b>19:44 · welcome back</b>Same step, full 10 minutes, the star he earned still there.<br><span class="pill ok">After the run (PR #2 build)</span></figcaption></figure></div>
+</div></section>
+
+<section class="part" id="prompt"><div class="wrap">
+ <span class="kicker">2 · The one prompt</span>
+ <h2>Everything starts from one Requirement issue</h2>
+ <p class="lead">Sari does not write a specification or a test. She fills in the repository's existing <b>Requirement</b> issue form (<code>.github/ISSUE_TEMPLATE/requirement.yml</code>), which adds the <code>requirement</code> label. That label is the signal that starts the first agent. This is the complete prompt:</p>
+ <div class="codehead" data-file="Requirement issue · label: requirement"><span>Requirement issue · label: requirement</span></div><pre class="code lang-md"><code><span class="c">### Who needs this?</span>
+A parent (Sari) whose child, Raka (8), gets interrupted in the middle of a quest.
+
+<span class="c">### What problem happens today?</span>
+Dinner is ready while Raka is on <span class="s">"Do 5 maths problems"</span> in the Homework quest.
+Nothing in the app says the quest is on hold. When he comes back after dinner,
+the step timer has run out and says <span class="s">"Time's up"</span>, which feels like he failed.
+
+<span class="c">### Examples (Given / When / Then)</span>
+Given Raka is on <span class="s">"Do 5 maths problems"</span> in the Homework quest
+When a grown-up pauses the quest
+Then the home screen shows the Homework quest as paused
+
+Given the Homework quest is paused on <span class="s">"Do 5 maths problems"</span>
+When Raka carries on later the same day
+Then he continues at <span class="s">"Do 5 maths problems"</span> with the stars he already earned
+
+<span class="c">### Evidence or source (optional)</span>
+Family request. Routines that stay predictable (NICE NG87, CDC).
+
+<span class="c">### Child-safety check</span>
+- [x] This does not ask the app to diagnose, treat or cure anything.
+- [x] This does not need random rewards, ads, tracking or a chat with the child.
+</code></pre>
+ <p>The form asks for examples in Given/When/Then on purpose: they become the first draft of the executable examples, which is where BDD starts (discovery before formulation)<sup class="ref"><a href="#src-G22" aria-label="Source G22">G22</a></sup>.</p>
+</div></section>
+
+<section class="part" id="run"><div class="wrap">
+ <span class="kicker">3 · Watch the run</span>
+ <h2>Twelve stages, two decisions, one prompt</h2>
+ <p class="lead">One Requirement issue starts twelve stages. Agents and GitHub do the work in between, and two people decide: the product owner at Gate 1 and a maintainer at Gate 2. Watch the film first, then explore the workflow box by box, then open any agent to see how to set it up and check that it worked.</p>
+ <h3 id="film">The demo film (2:52)</h3>
+ <p>A captioned walk through the run, made from the rehearsal. The request text, the files, the test output, the CI results and the app screens are real; the GitHub screens are simplified drawings. Each chapter says whether its stage ran, was rehearsed, or is still a blueprint. The film has no voice: read the captions, or open the text version under it. Keys: <kbd>Space</kbd> plays or pauses, <kbd>←</kbd> and <kbd>→</kbd> skip 5 seconds, <kbd>F</kbd> is full screen.</p>
+ 
+<div class="film" id="filmPlayer" data-film="oneprompt" data-duration="172" data-poster="3.8">
+ <div class="film-screen">
+  <div class="film-stage" aria-hidden="true"><section class="fs f-title" data-at="0" data-dur="7" data-ch="Intro" data-stage="0" data-caps="[[0.4, 6.6, &quot;One request from a parent, followed all the way to a tested build.&quot;]]"><div class="f-main">
+<div class="f-hero">
+ <p class="f-kicker" data-in="0.2" data-fx="fade">Contoso Focus Quest · agentic SDLC on GitHub</p>
+ <h3 data-in="0.5" data-fx="pop">One prompt, the whole loop</h3>
+ <p class="f-sub" data-in="1.2" data-fx="up">A parent asks for "pause". Agents specify, test and build it. People decide at two gates.</p>
+ <div class="f-counters">
+  <div data-in="2" data-fx="pop"><b>1</b><span>prompt</span></div>
+  <div data-in="2.4" data-fx="pop" class="k-human"><b>2</b><span>human decisions</span></div>
+  <div data-in="2.8" data-fx="pop"><b>12</b><span>stages</span></div>
+ </div>
+ <p class="f-foot" data-in="3.4" data-fx="fade">Screens are simplified drawings. The text, test output, CI results and app screens are real: an AI assistant rehearsed each agent's instructions on draft pull request #2.</p>
+</div></div></section><section class="fs " data-at="7" data-dur="13" data-ch="Requester: one prompt" data-stage="1" data-caps="[[0.3, 5.9, &quot;Dinner interrupts homework. Sari, a parent, writes one request in the Requirement issue form.&quot;], [6.1, 12.6, &quot;The form adds the requirement label. That label is the only prompt in the whole loop.&quot;]]" data-cursor="[[0.2, 1180, 690], [0.8, &quot;title&quot;], [3.0, &quot;title&quot;], [6.8, &quot;submit&quot;], [7.7, &quot;submit&quot;, &quot;click&quot;], [10.2, 1150, 560]]"><div class="f-top"><span class="f-stage-no">Stage 1 of 12</span><span class="f-role k-person"><svg class="f-ic " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4.2"/><path d="M3.5 21c0-4.8 3.8-7.4 8.5-7.4s8.5 2.6 8.5 7.4"/></svg><span><b>Requester</b><small>Sari, a parent · the Requirement issue form</small></span></span><span class="f-pillslot"><span class="pill design">Written for this scenario</span></span></div><div class="f-main">
+<div class="f-win f-form" style="left:40px;top:0;width:760px">
+ <div class="f-winbar"><i></i><i></i><i></i><span>ibranibeny/contoso-focus-quest · New issue · Requirement</span></div>
+ <div class="f-winbody">
+  <label class="f-lab">Title</label>
+  <div class="f-input" data-ck="title"><span class="f-pre">[requirement] </span><span data-in="0.9" data-fx="type" data-d="2">Pause a quest when life interrupts</span></div>
+  <div class="f-row2"><label class="f-lab">Who needs this?</label><div class="f-input f-select" data-in="3.2" data-fx="fade">Parent or caregiver</div></div>
+  <label class="f-lab">What problem happens today?</label>
+  <div class="f-input f-area" data-in="3.8" data-fx="lines" data-d="0.3"><span class="ln">Dinner is ready while Raka is on &quot;Do 5 maths problems&quot; in the Homework quest.</span><span class="ln">Nothing in the app says the quest is on hold. When he comes back after dinner,</span><span class="ln">the step timer has run out and says &quot;Time&#x27;s up&quot;, which feels like he failed.</span></div>
+  <label class="f-lab">Examples (Given / When / Then)</label>
+  <div class="f-input f-area f-ex" data-in="5" data-fx="lines" data-d="0.22"><span class="ln gw">Given Raka is on &quot;Do 5 maths problems&quot; in the Homework quest</span><span class="ln gw">When a grown-up pauses the quest</span><span class="ln gw">Then the home screen shows the Homework quest as paused</span><span class="ln">&nbsp;</span><span class="ln gw">Given the Homework quest is paused on &quot;Do 5 maths problems&quot;</span><span class="ln gw">When Raka carries on later the same day</span><span class="ln gw">Then he continues at &quot;Do 5 maths problems&quot; with the stars he already earned</span></div>
+  <div class="f-checks"><span data-in="6.6" data-fx="tick"><i class="f-box"></i>Does not ask the app to diagnose, treat or cure anything</span>
+  <span data-in="6.9" data-fx="tick"><i class="f-box"></i>No random rewards, ads, tracking or chat with the child</span></div>
+  <div class="f-submit" data-ck="submit" data-in="7.2" data-fx="fade">Submit new issue</div>
+ </div>
+</div>
+<div class="f-col f-side" style="left:840px;top:40px;width:400px">
+ <div class="f-card" data-in="8.1" data-fx="pop"><span class="f-lab">Label added by the form</span><span class="f-label-chip">requirement</span></div>
+ <div class="f-arrow k-signal" data-in="8.8" data-fx="grow"><span>issues: labeled</span></div>
+ <div class="f-card k-agent" data-in="9.4" data-fx="up"><svg class="f-ic " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="7" width="18" height="13" rx="5"/><circle cx="9" cy="13.5" r="1.6" class="fill"/><circle cx="15" cy="13.5" r="1.6" class="fill"/><path d="M12 7V3.5"/></svg><span><b>Starts the requirements agent</b><small>No other prompt is needed</small></span></div>
+</div></div></section><section class="fs " data-at="20" data-dur="14" data-ch="Requirements agent" data-stage="2" data-caps="[[0.3, 6.8, &quot;A read-only agent drafts the specification: two new rules, marked Planned, and two examples tagged wip.&quot;], [7.0, 13.6, &quot;It cannot write to the repository. A safe output opens the pull request for people to review.&quot;]]"><div class="f-top"><span class="f-stage-no">Stage 2 of 12</span><span class="f-role k-agent"><svg class="f-ic " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="7" width="18" height="13" rx="5"/><circle cx="9" cy="13.5" r="1.6" class="fill"/><circle cx="15" cy="13.5" r="1.6" class="fill"/><path d="M12 7V3.5"/></svg><span><b>Requirements agent</b><small>GitHub Agentic Workflows · read-only job</small></span></span><span class="f-pillslot"><span class="pill ok">Rehearsed on PR #2</span></span></div><div class="f-main">
+<div class="f-col" style="left:40px;top:0;width:360px;gap:10px">
+ <div class="f-card k-signal" data-in="0.3" data-fx="up"><svg class="f-ic " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 12h4l2.5-6.5 4.5 13 2.5-6.5h5.5"/></svg><span><b>Starts on</b><small>an issue labeled requirement</small></span></div>
+ <div class="f-card f-list" data-in="0.9" data-fx="up"><b>Reads</b>
+  <span data-in="1.2" data-fx="tick"><i class="f-box"></i>the constitution</span>
+  <span data-in="1.6" data-fx="tick"><i class="f-box"></i>spec 001 and research.md</span>
+  <span data-in="2" data-fx="tick"><i class="f-box"></i>the request</span></div>
+ <div class="f-card f-list" data-in="2.5" data-fx="up"><b>May</b><span>read the repository, edit in its sandbox, run <code>npm run trace</code></span></div>
+ <div class="f-card f-list k-bad" data-in="3" data-fx="up"><b>Cannot</b><span>write to the repository or touch app code</span></div>
+ <div class="f-out" data-in="9.4" data-fx="up"><svg class="f-ic " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 12h4l2.5-6.5 4.5 13 2.5-6.5h5.5"/></svg><span>Safe output <b>create-pull-request</b>: title <code>[spec] …</code>, labels <code>spec</code> and <code>needs-human-approval</code></span></div>
+</div>
+<div class="f-col" style="left:430px;top:0;width:810px">
+ <div class="f-file" data-in="3.4" data-fx="fade"><div class="f-filehead">specs/002-pause-and-resume/spec.md</div>
+  <div class="f-filebody f-wrap" data-in="3.6" data-fx="lines" data-d="1"><span class="ln">- **FR-023** (Planned): Grown-ups MUST be able to pause a quest that is in progress, from grown-up mode only; the home screen MUST show the quest as paused until the child carries on or the day ends.</span><span class="ln">- **FR-024** (Planned): Carrying on with a paused quest the same day MUST continue at the step where it stopped, keep the stars already earned, start the step timer again from the step&#x27;s full time and welcome the child back calmly.</span></div></div>
+ <div class="f-file" data-in="6" data-fx="fade"><div class="f-filehead">features/pause-and-resume.feature</div>
+  <div class="f-filebody" data-in="6.2" data-fx="lines" data-d="0.25"><span class="ln tag">@FR-023 @wip @ui</span><span class="ln">Scenario: A grown-up pauses the quest Raka is on</span><span class="ln">Given Raka is on the &quot;Do 5 maths problems&quot; step of the &quot;Homework quest&quot;</span><span class="ln">When a grown-up pauses the &quot;Homework quest&quot;</span><span class="ln">Then the &quot;Homework quest&quot; shows as paused on the home screen</span><span class="ln tag">@FR-024 @wip @ui</span><span class="ln">Scenario: A paused quest carries on where it stopped</span><span class="ln">Given Raka paused the &quot;Homework quest&quot; on the &quot;Do 5 maths problems&quot; step</span><span class="ln">When Raka resumes the quest later the same day</span><span class="ln">Then Raka sees &quot;Do 5 maths problems&quot; as the step to do now</span><span class="ln">And the stars Raka earned before the pause are kept</span></div></div>
+</div></div></section><section class="fs " data-at="34" data-dur="12.5" data-ch="CI on the spec" data-stage="3" data-caps="[[0.3, 5.8, &quot;CI runs on the spec pull request, and it passes before any code exists.&quot;], [6.0, 12.1, &quot;A Planned rule may only have wip examples, so the spec can be approved first.&quot;]]"><div class="f-top"><span class="f-stage-no">Stage 3 of 12</span><span class="f-role k-platform"><svg class="f-ic " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M10 8.2l6 3.8-6 3.8z" class="fill"/></svg><span><b>GitHub Actions</b><small>ci.yml · the same gates on every pull request</small></span></span><span class="f-pillslot"><span class="pill ok">Verified in CI</span></span></div><div class="f-main">
+<div class="f-win" style="left:40px;top:0;width:640px">
+ <div class="f-winbar"><i></i><i></i><i></i><span>ci · run 50612688938 · commit 1ecb52a</span></div>
+ <div class="f-winbody f-checklist">
+  <div class="f-check" data-in="0.8" data-fx="tick"><i class="f-st st-ok"></i><span><b>verify</b> · unit tests</span></div>
+  <div class="f-check" data-in="1.6" data-fx="tick"><i class="f-st st-ok"></i><span><b>verify</b> · traceability gate</span></div>
+  <div class="f-check" data-in="2.4" data-fx="tick"><i class="f-st st-ok"></i><span><b>verify</b> · BDD in Chromium with axe-core</span></div>
+  <div class="f-check f-skip" data-in="3.2" data-fx="tick"><i class="f-st st-skip"></i><span><b>deploy to GitHub Pages</b> · skipped on pull requests</span></div>
+ </div>
+</div>
+<div class="f-col" style="left:710px;top:0;width:530px">
+ <div class="f-term" data-in="4" data-fx="fade"><div class="f-termhead">Real output · traceability gate</div>
+  <div class="f-termbody f-wrap" data-in="4.2" data-fx="lines" data-d="0.6"><span class="ln ">Traceability: 24 requirements in 2 spec(s) (19 built, 2 planned, 3 phase 2), 54 runnable scenario links, 7 @wip links.</span><span class="ln good">No gaps.</span></div></div>
+ <div class="f-card k-ok" data-in="6.4" data-fx="up"><span><b>Why it can pass with no code</b><small>A Planned rule may only have @wip examples (ADR 0005). Removing one without the other fails.</small></span></div>
+</div></div></section><section class="fs " data-at="46.5" data-dur="13" data-ch="Gate 1: product owner" data-stage="4" data-caps="[[0.3, 5.8, &quot;Decision one. The product owner reads two rules and two examples in plain language.&quot;], [6.0, 12.6, &quot;The key question: does each example fail on today&#x27;s app? In the rehearsal, one did not.&quot;]]" data-cursor="[[8.2, 1180, 690], [9.5, &quot;merge&quot;], [10.4, &quot;merge&quot;, &quot;click&quot;], [12.4, 980, 600]]"><div class="f-top"><span class="f-stage-no">Stage 4 of 12</span><span class="f-role k-gate"><svg class="f-ic " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg><span><b>Product owner</b><small>Gate 1 · approves the spec, or asks for changes</small></span></span><span class="f-pillslot"><span class="pill human">Human decision</span></span></div><div class="f-main">
+<div class="f-win" style="left:40px;top:0;width:620px">
+ <div class="f-winbar"><i></i><i></i><i></i><span>Spec pull request · in the rehearsal: commit 1ecb52a on draft PR #2</span></div>
+ <div class="f-winbody">
+  <p class="f-h">Two rules, two examples, no code</p>
+  <div class="f-list f-plain"><span data-in="0.6" data-fx="fade"><b>FR-023</b> A grown-up can pause a quest in progress</span>
+  <span data-in="1" data-fx="fade"><b>FR-024</b> The child carries on at the same step, stars kept</span>
+  <span data-in="1.4" data-fx="fade"><b>2 examples</b> tagged @wip, written in plain language</span></div>
+  <div class="f-meta2" data-in="2" data-fx="fade"><span>Files changed <b>2</b> · <b class="good">+115</b></span><span><i class="f-st st-ok"></i>verify passed</span><span>Labels <span class="f-label-chip k-task">spec</span></span></div>
+  <div class="f-btnrow"><span class="f-btn ok" data-ck="merge" data-in="9.2" data-fx="fade">Merge pull request</span></div>
+  <div class="f-stamp k-signal" data-in="10.8" data-fx="pop">On merge, push to main starts the next agent</div>
+ </div>
+</div>
+<div class="f-card f-list f-gate" style="left:690px;top:0;width:550px">
+ <b>Before merging, the product owner checks</b>
+ <span data-in="1.8" data-fx="tick"><i class="f-box"></i>The rules say what was asked, nothing more</span>
+ <span data-in="2.4" data-fx="tick"><i class="f-box"></i>A non-developer can read the examples</span>
+ <span data-in="3" data-fx="tick"><i class="f-box"></i>The constitution holds; both languages</span>
+ <span data-in="3.6" data-fx="tick"><i class="f-box"></i>Every open question is answered</span>
+ <span class="f-warn" data-in="6.2" data-fx="pop"><i class="f-box"></i>Does each example fail on today's app? <em>In the rehearsal, one did not.</em></span>
+</div></div></section><section class="fs " data-at="59.5" data-dur="12.5" data-ch="Spec-to-task agent" data-stage="5" data-caps="[[0.3, 7.3, &quot;The merge is the next signal. A second workflow writes one task issue and assigns it to Copilot.&quot;], [7.5, 12.1, &quot;This step is a blueprint. It has not run yet.&quot;]]"><div class="f-top"><span class="f-stage-no">Stage 5 of 12</span><span class="f-role k-agent"><svg class="f-ic " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="7" width="18" height="13" rx="5"/><circle cx="9" cy="13.5" r="1.6" class="fill"/><circle cx="15" cy="13.5" r="1.6" class="fill"/><path d="M12 7V3.5"/></svg><span><b>Spec-to-task agent</b><small>GitHub Agentic Workflows · blueprint</small></span></span><span class="f-pillslot"><span class="pill blueprint">Blueprint, not run yet</span></span></div><div class="f-main">
+<div class="f-col" style="left:40px;top:10px;width:380px">
+ <div class="f-card k-signal" data-in="0.4" data-fx="up"><svg class="f-ic " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 12h4l2.5-6.5 4.5 13 2.5-6.5h5.5"/></svg><span><b>Starts on</b><small>a push to main that changes specs/**/spec.md</small></span></div>
+ <div class="f-arrow k-signal f-down" data-in="1" data-fx="grow"><span>the merge at Gate 1</span></div>
+ <div class="f-card k-agent" data-in="1.6" data-fx="up"><svg class="f-ic " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="7" width="18" height="13" rx="5"/><circle cx="9" cy="13.5" r="1.6" class="fill"/><circle cx="15" cy="13.5" r="1.6" class="fill"/><path d="M12 7V3.5"/></svg><span><b>Reads the approved spec</b><small>its Planned rules and their @wip examples</small></span></div>
+</div>
+<div class="f-col" style="left:460px;top:10px;width:780px">
+<div class="f-win" data-in="3" data-fx="pop">
+ <div class="f-winbar"><i></i><i></i><i></i><span>New issue, written by the workflow</span></div>
+ <div class="f-winbody">
+  <p class="f-h">[task] Build FR-023 and FR-024</p>
+  <div class="f-lines f-small" data-in="3.6" data-fx="lines" data-d="0.3"><span class="ln">Build FR-023 and FR-024 from specs/002-pause-and-resume/spec.md.</span><span class="ln">Follow .github/agents/implementer.agent.md and the constitution.</span><span class="ln">Run the new scenarios before changing code. If one already passes, stop with ## BLOCKED.</span></div>
+  <div class="f-meta"><span data-in="5.2" data-fx="pop">Assignees <b class="f-copilot">Copilot</b></span><span data-in="5.6" data-fx="pop">Label <span class="f-label-chip k-task">task</span></span></div>
+ </div>
+</div>
+<div class="f-card k-warn" data-in="7.4" data-fx="up"><span><b>Assigning Copilot from a workflow needs a personal access token</b><small>Stored as GH_AW_AGENT_TOKEN. GitHub App tokens are rejected for this.</small></span></div>
+</div></div></section><section class="fs " data-at="72" data-dur="11" data-ch="Copilot: examples first" data-stage="6" data-caps="[[0.3, 5.6, &quot;The implementer starts from the examples, before touching the app.&quot;], [5.8, 10.6, &quot;Both fail, for the right reason: there is no Pause button yet.&quot;]]"><div class="f-top"><span class="f-stage-no">Stage 6 of 12</span><span class="f-role k-agent"><svg class="f-ic " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="7" width="18" height="13" rx="5"/><circle cx="9" cy="13.5" r="1.6" class="fill"/><circle cx="15" cy="13.5" r="1.6" class="fill"/><path d="M12 7V3.5"/></svg><span><b>Copilot cloud agent</b><small>custom agent: implementer · runs on GitHub Actions</small></span></span><span class="f-pillslot"><span class="pill ok">Rehearsed on PR #2</span></span></div><div class="f-main">
+<div class="f-col" style="left:40px;top:0;width:330px">
+ <div class="f-card f-list f-steps"><b>Before touching the app</b>
+  <span data-in="0.5" data-fx="tick"><i class="f-num">1</i>Remove @wip from the two examples</span>
+  <span data-in="1.2" data-fx="tick"><i class="f-num">2</i>Write the step definitions</span>
+  <span data-in="1.9" data-fx="tick"><i class="f-num">3</i>Run the examples</span></div>
+ <div class="f-card k-ok" data-in="7" data-fx="up"><span><b>Red for the right reason</b><small>The Pause button does not exist yet.</small></span></div>
+</div>
+<div class="f-term" style="left:400px;top:0;width:840px">
+ <div class="f-termhead">Real output · the two new examples, before any app code</div>
+ <div class="f-hl" data-in="6.4" data-fx="hl"><div class="f-termbody f-wrap" data-in="2.4" data-fx="lines" data-d="0.45"><span class="ln dim">shim: 2 of 58 scenarios selected (@FR-023 or @FR-024)</span><span class="ln bad">  ✘ Pause and resume a quest › A grown-up pauses the quest Raka is on  [FAILED] at: a grown-up pauses the &quot;Homework quest&quot;</span><span class="ln mark">        - waiting for getByTestId(&#x27;pause-homework&#x27;)</span><span class="ln bad">  ✘ Pause and resume a quest › A paused quest carries on where it stopped  [FAILED] at: a grown-up pauses the &quot;Homework quest&quot;</span><span class="ln mark">        - waiting for getByTestId(&#x27;pause-homework&#x27;)</span><span class="ln bad">2 scenarios: 0 passed, 2 failed</span></div></div>
+</div>
+<div class="f-file f-hl" style="left:400px;top:250px;width:840px" data-in="5.2" data-fx="hl"><div class="f-filehead">features/step_definitions/pause.steps.mjs · the step that clicks Pause</div>
+ <div class="f-filebody f-wrap"><span class="ln">When(&#x27;a grown-up pauses the {string}&#x27;, async function (quest) {</span><span class="ln">  const r = this.routineNamed(quest);</span><span class="ln">  await this.openGrownUp(&#x27;#/parent&#x27;);</span><span class="ln mark">  await this.page.getByTestId(`pause-${r.id}`).click();</span><span class="ln">  await this.page.getByTestId(`paused-${r.id}`).waitFor();</span><span class="ln">});</span></div></div></div></section><section class="fs " data-at="83" data-dur="13" data-ch="Copilot: rules test-first" data-stage="7" data-caps="[[0.3, 6.8, &quot;Then the rules, test first. The six new unit tests fail, because the module does not exist.&quot;], [7.0, 12.6, &quot;Four small functions make them pass. All 44 unit tests are green.&quot;]]"><div class="f-top"><span class="f-stage-no">Stage 7 of 12</span><span class="f-role k-agent"><svg class="f-ic " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="7" width="18" height="13" rx="5"/><circle cx="9" cy="13.5" r="1.6" class="fill"/><circle cx="15" cy="13.5" r="1.6" class="fill"/><path d="M12 7V3.5"/></svg><span><b>Copilot cloud agent</b><small>test-first: unit tests before the rules</small></span></span><span class="f-pillslot"><span class="pill ok">Rehearsed on PR #2</span></span></div><div class="f-main">
+<div class="f-term" style="left:40px;top:0;width:590px">
+ <div class="f-termhead">Real output · six new unit tests, no module yet</div>
+ <div class="f-termbody f-wrap" data-in="0.6" data-fx="lines" data-d="0.5"><span class="ln bad">Error [ERR_MODULE_NOT_FOUND]: Cannot find module &#x27;app/js/domain/pause.js&#x27; imported from tests/unit/pause.test.mjs</span><span class="ln bad">✖ tests/unit/pause.test.mjs (108.64511ms)</span><span class="ln bad">ℹ fail 1</span></div>
+</div>
+<div class="f-file" style="left:40px;top:220px;width:590px" data-in="3.4" data-fx="fade"><div class="f-filehead">app/js/domain/pause.js · four small functions</div>
+ <div class="f-filebody f-wrap" data-in="3.6" data-fx="lines" data-d="0.5"><span class="ln">export const isPaused = (entry) =&gt; entry?.pausedAt != null;</span><span class="ln">export function canPause(routine, entry)</span><span class="ln">export function pause(routine, entry, at)</span><span class="ln">export function resume(entry, at)</span></div></div>
+<div class="f-term" style="left:660px;top:0;width:580px" data-in="6.8" data-fx="fade">
+ <div class="f-termhead">Real output · all unit tests (timings trimmed)</div>
+ <div class="f-termbody f-wrap" data-in="7" data-fx="lines" data-d="0.4"><span class="ln good">✔ FR-023 a quest in progress can be paused, and the time is recorded</span><span class="ln good">✔ FR-023 a quest that has not started or is complete cannot be paused</span><span class="ln good">✔ FR-023 pausing twice keeps the first pause</span><span class="ln good">✔ FR-024 carrying on continues at the same step and clears the pause</span><span class="ln good">✔ FR-024 carrying on with a quest that is not paused changes nothing</span><span class="ln good">✔ SC-009 pausing and carrying on never change stars</span><span class="ln dim">ℹ tests 44</span><span class="ln good">ℹ pass 44</span><span class="ln dim">ℹ fail 0</span></div>
+</div>
+<div class="f-big k-ok" style="left:660px;top:392px;width:580px" data-in="10" data-fx="pop"><b class="f-count" data-in="10" data-fx="count" data-d="1.2" data-to="44">0</b><span>of 44 unit tests pass</span></div></div></section><section class="fs " data-at="96" data-dur="13.5" data-ch="Copilot: app and draft PR" data-stage="8" data-caps="[[0.3, 6.4, &quot;It wires the Pause button and the welcome back, in English and in Bahasa Indonesia.&quot;], [6.6, 13.1, &quot;Locally, 53 of 53 scenarios pass. Then it opens a draft pull request with 11 files.&quot;]]"><div class="f-top"><span class="f-stage-no">Stage 8 of 12</span><span class="f-role k-agent"><svg class="f-ic " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="7" width="18" height="13" rx="5"/><circle cx="9" cy="13.5" r="1.6" class="fill"/><circle cx="15" cy="13.5" r="1.6" class="fill"/><path d="M12 7V3.5"/></svg><span><b>Copilot cloud agent</b><small>wires the app, opens a draft pull request</small></span></span><span class="f-pillslot"><span class="pill ok">Rehearsed on PR #2</span></span></div><div class="f-main">
+<div class="f-card f-diff" style="left:40px;top:0;width:640px">
+ <b>11 files · <span class="good">+383</span> <span class="bad">−6</span></b>
+ <div class="f-bar" data-in="0.4" data-fx="fade"><code>specs/002-pause-and-resume/spec.md</code><span class="f-barwrap"><i data-in="0.4" data-fx="bar" data-d="0.6" data-w="100.0"></i></span><b class="good">+95</b><b class="bad"></b></div><div class="f-bar" data-in="0.68" data-fx="fade"><code>specs/002-pause-and-resume/plan.md</code><span class="f-barwrap"><i data-in="0.68" data-fx="bar" data-d="0.6" data-w="56.8"></i></span><b class="good">+54</b><b class="bad"></b></div><div class="f-bar" data-in="0.96" data-fx="fade"><code>specs/002-pause-and-resume/tasks.md</code><span class="f-barwrap"><i data-in="0.96" data-fx="bar" data-d="0.6" data-w="28.4"></i></span><b class="good">+27</b><b class="bad"></b></div><div class="f-bar" data-in="1.24" data-fx="fade"><code>features/pause-and-resume.feature</code><span class="f-barwrap"><i data-in="1.24" data-fx="bar" data-d="0.6" data-w="22.1"></i></span><b class="good">+21</b><b class="bad"></b></div><div class="f-bar" data-in="1.52" data-fx="fade"><code>features/step_definitions/pause.steps.mjs</code><span class="f-barwrap"><i data-in="1.52" data-fx="bar" data-d="0.6" data-w="56.8"></i></span><b class="good">+54</b><b class="bad"></b></div><div class="f-bar" data-in="1.8" data-fx="fade"><code>tests/unit/pause.test.mjs</code><span class="f-barwrap"><i data-in="1.8" data-fx="bar" data-d="0.6" data-w="48.4"></i></span><b class="good">+46</b><b class="bad"></b></div><div class="f-bar" data-in="2.08" data-fx="fade"><code>app/js/domain/pause.js</code><span class="f-barwrap"><i data-in="2.08" data-fx="bar" data-d="0.6" data-w="25.3"></i></span><b class="good">+24</b><b class="bad"></b></div><div class="f-bar" data-in="2.36" data-fx="fade"><code>app/js/main.js</code><span class="f-barwrap"><i data-in="2.36" data-fx="bar" data-d="0.6" data-w="46.3"></i></span><b class="good">+44</b><b class="bad">−4</b></div><div class="f-bar" data-in="2.64" data-fx="fade"><code>app/js/i18n.js</code><span class="f-barwrap"><i data-in="2.64" data-fx="bar" data-d="0.6" data-w="12.6"></i></span><b class="good">+12</b><b class="bad"></b></div><div class="f-bar" data-in="2.92" data-fx="fade"><code>app/css/app.css</code><span class="f-barwrap"><i data-in="2.92" data-fx="bar" data-d="0.6" data-w="4.2"></i></span><b class="good">+4</b><b class="bad"></b></div><div class="f-bar" data-in="3.2" data-fx="fade"><code>app/sw.js</code><span class="f-barwrap"><i data-in="3.2" data-fx="bar" data-d="0.6" data-w="2.1"></i></span><b class="good">+2</b><b class="bad">−2</b></div>
+</div>
+<div class="f-col" style="left:710px;top:0;width:530px">
+ <div class="f-card f-list" data-in="3.8" data-fx="up"><b>The new text, in both languages</b>
+  <span>EN · Paused · tap to carry on</span><span>ID · Dijeda · ketuk untuk lanjut</span></div>
+ <div class="f-card f-list" data-in="4.8" data-fx="up"><b>In the same commit</b><span>(Planned) and @wip removed together; the new file added to the offline cache</span></div>
+ <div class="f-term" data-in="6.4" data-fx="fade"><div class="f-termhead">Real output · locally, offline runner</div>
+  <div class="f-termbody f-wrap" data-in="6.6" data-fx="lines" data-d="0.6"><span class="ln good">53 scenarios: 53 passed, 0 failed</span><span class="ln ">Traceability: 24 requirements in 2 spec(s) (21 built, 0 planned, 3 phase 2), 56 runnable scenario links, 5 @wip links.</span></div></div>
+ <div class="f-stamp k-agent" data-in="9.6" data-fx="pop">Draft pull request #2 · 11 files</div>
+</div></div></section><section class="fs " data-at="109.5" data-dur="13.5" data-ch="CI and reviewers" data-stage="9" data-caps="[[0.3, 6.6, &quot;GitHub runs the same gates in a clean runner. On the rehearsal pull request, verify passed.&quot;], [6.8, 13.0, &quot;Copilot code review and the safety agent may comment, but neither counts as the approval.&quot;]]" data-cursor="[[8.2, 1180, 690], [9.4, &quot;approve-runs&quot;], [10.2, &quot;approve-runs&quot;, &quot;click&quot;], [12.8, 1120, 560]]"><div class="f-top"><span class="f-stage-no">Stage 9 of 12</span><span class="f-role k-platform"><svg class="f-ic " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M10 8.2l6 3.8-6 3.8z" class="fill"/></svg><span><b>GitHub Actions and reviewers</b><small>checks on the draft pull request</small></span></span><span class="f-pillslot"><span class="pill ok">Verified in CI</span></span></div><div class="f-main">
+<div class="f-win" style="left:40px;top:0;width:720px">
+ <div class="f-winbar"><i></i><i></i><i></i><span>Draft PR #2 · checks for commit 96d6675</span></div>
+ <div class="f-winbody f-checklist">
+  <div class="f-check" data-in="0.9" data-fx="tick"><i class="f-st st-ok"></i><span><b>ci / verify</b> · passed · run 50621960970</span></div>
+  <div class="f-check f-skip" data-in="1.6" data-fx="tick"><i class="f-st st-skip"></i><span><b>ci / deploy to GitHub Pages</b> · skipped on pull requests</span></div>
+  <div class="f-check f-wait" data-in="2.4" data-fx="tick"><i class="f-st st-wait"></i><span><b>Copilot code review</b> · requested, no review posted</span></div>
+  <div class="f-check f-wait" data-in="3.2" data-fx="tick"><i class="f-st st-none"></i><span><b>Child-safety reviewer</b> · agentic workflow, not compiled yet</span></div>
+ </div>
+</div>
+<div class="f-col" style="left:790px;top:0;width:450px">
+ <div class="f-card k-agent" data-in="7" data-fx="up"><svg class="f-ic " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.5 5h17v11h-9l-4.5 4v-4h-3.5z"/><path d="M8 10.5h8"/></svg><span><b>Reviewers comment</b><small>Neither counts as the approval in this design.</small></span></div>
+ <div class="f-card f-list" data-in="8" data-fx="up"><b>When Copilot opens the pull request</b><span>its workflows wait until someone with write access approves them</span>
+  <span class="f-btn" data-ck="approve-runs">Approve and run workflows</span></div>
+</div></div></section><section class="fs " data-at="123" data-dur="12.5" data-ch="Gate 2: maintainer" data-stage="10" data-caps="[[0.3, 6.2, &quot;Decision two. A maintainer, not the person who asked Copilot, reviews the diff and merges.&quot;], [6.4, 12.1, &quot;Our rehearsal stops here. Draft pull request 2 stays unmerged on purpose.&quot;]]" data-cursor="[[6.8, 1180, 690], [7.8, &quot;approve&quot;], [8.4, &quot;approve&quot;, &quot;click&quot;], [9.1, &quot;merge2&quot;], [12.0, &quot;merge2&quot;]]"><div class="f-top"><span class="f-stage-no">Stage 10 of 12</span><span class="f-role k-gate"><svg class="f-ic " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg><span><b>Maintainer</b><small>Gate 2 · reviews the diff and merges</small></span></span><span class="f-pillslot"><span class="pill human">Human decision</span></span></div><div class="f-main">
+<div class="f-card f-list" style="left:40px;top:0;width:560px">
+ <b>Branch ruleset on main</b>
+ <span data-in="0.8" data-fx="tick"><i class="f-box"></i>Required check: verify</span>
+ <span data-in="1.4" data-fx="tick"><i class="f-box"></i>One approving review</span>
+ <b class="f-gap">Who cannot approve</b>
+ <span class="f-no" data-in="2.4" data-fx="tick"><i class="f-box"></i>Copilot, on its own pull request</span>
+ <span class="f-no" data-in="3" data-fx="tick"><i class="f-box"></i>The person who asked Copilot for the work</span>
+ <span data-in="3.6" data-fx="tick"><i class="f-box"></i>Another maintainer: yes</span>
+</div>
+<div class="f-card f-list" style="left:630px;top:0;width:610px">
+ <b>The maintainer reads</b>
+ <span data-in="4.4" data-fx="tick"><i class="f-box"></i>The diff does what the spec says, nothing else</span>
+ <span data-in="5" data-fx="tick"><i class="f-box"></i>The changed example, called out as a spec change</span>
+ <span data-in="5.6" data-fx="tick"><i class="f-box"></i>The reviewers' comments, resolved</span>
+ <span data-in="6.2" data-fx="tick"><i class="f-box"></i>No test or scenario weakened</span>
+ <div class="f-btnrow"><span class="f-btn" data-ck="approve">Approve</span><span class="f-btn ok" data-ck="merge2">Merge</span></div>
+</div>
+<div class="f-stamp k-warn f-rot" style="left:760px;top:330px" data-in="9.8" data-fx="pop">Rehearsal: PR #2 stays unmerged on purpose</div></div></section><section class="fs " data-at="135.5" data-dur="17" data-ch="Deploy, then the users" data-stage="11" data-caps="[[0.3, 6.1, &quot;After a merge, the deploy job ships it. At 18:14, Sari pauses the Homework quest.&quot;], [6.3, 10.8, &quot;Nothing else changes: the steps and stars stay as they were.&quot;], [11.0, 16.6, &quot;At 19:44, Raka carries on at the same step, with the full ten minutes.&quot;]]"><div class="f-top"><span class="f-stage-no">Stage 11 of 12</span><span class="f-role k-deploy"><svg class="f-ic " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.5c3.5 2.2 5 5.6 4.6 10l-2.6 2.6h-4l-2.6-2.6c-.4-4.4 1.1-7.8 4.6-10z"/><circle cx="12" cy="10" r="1.7"/><path d="M8.6 16.5l-2.6 3.5M15.4 16.5l2.6 3.5"/></svg><span><b>Deploy job, GitHub Pages, then the users</b><small>after a merge to main</small></span></span><span class="f-pillslot"><span class="pill poc">Rehearsal build, not deployed</span></span></div><div class="f-main">
+<div class="f-col f-pipe" style="left:40px;top:0;width:250px">
+ <div class="f-card" data-in="0.4" data-fx="up"><svg class="f-ic " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 12h4l2.5-6.5 4.5 13 2.5-6.5h5.5"/></svg><span><b>push to main</b><small>after Gate 2</small></span></div>
+ <div class="f-arrow f-down" data-in="0.8" data-fx="grow"></div>
+ <div class="f-card" data-in="1.2" data-fx="up"><svg class="f-ic " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M10 8.2l6 3.8-6 3.8z" class="fill"/></svg><span><b>deploy job</b><small>only after verify passes</small></span></div>
+ <div class="f-arrow f-down" data-in="1.6" data-fx="grow"></div>
+ <div class="f-card" data-in="2" data-fx="up"><svg class="f-ic " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.5c3.5 2.2 5 5.6 4.6 10l-2.6 2.6h-4l-2.6-2.6c-.4-4.4 1.1-7.8 4.6-10z"/><circle cx="12" cy="10" r="1.7"/><path d="M8.6 16.5l-2.6 3.5M15.4 16.5l2.6 3.5"/></svg><span><b>GitHub Pages</b><small>serves the new version</small></span></div>
+</div>
+<div class="f-phones" style="left:320px;top:0;width:920px"><figure class="f-phone" data-in="3" data-fx="up"><div class="phone"><img data-shot-ref="op-4-after-pause-button" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt=""></div><figcaption>18:14 · Sari pauses</figcaption></figure><figure class="f-phone" data-in="5.6" data-fx="up"><div class="phone"><img data-shot-ref="op-5-after-paused" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt=""></div><figcaption>Paused, nothing else changes</figcaption></figure><figure class="f-phone" data-in="9" data-fx="up"><div class="phone"><img data-shot-ref="op-6-after-home-paused" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt=""></div><figcaption>19:44 · home after dinner</figcaption></figure><figure class="f-phone" data-in="11.4" data-fx="up"><div class="phone"><img data-shot-ref="op-7-after-welcome-back" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt=""></div><figcaption>Welcome back: same step, 10 minutes</figcaption></figure></div></div></section><section class="fs " data-at="152.5" data-dur="10" data-ch="Feedback: the next request" data-stage="12" data-caps="[[0.3, 5.0, &quot;The next request arrives the same way, from people or from agents.&quot;], [5.2, 9.6, &quot;One more issue, one more loop.&quot;]]"><div class="f-top"><span class="f-stage-no">Stage 12 of 12</span><span class="f-role k-signal"><svg class="f-ic " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 12h4l2.5-6.5 4.5 13 2.5-6.5h5.5"/></svg><span><b>Feedback</b><small>the next request arrives as an issue</small></span></span><span class="f-pillslot"><span class="pill signal">Pattern</span></span></div><div class="f-main">
+<div class="f-col f-src" style="left:40px;top:40px;width:420px"><div class="f-card k-person" data-in="0.5" data-fx="up"><svg class="f-ic " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4.2"/><path d="M3.5 21c0-4.8 3.8-7.4 8.5-7.4s8.5 2.6 8.5 7.4"/></svg><span><b>Users</b><small>a new Requirement issue</small></span></div><div class="f-card k-agent" data-in="0.95" data-fx="up"><svg class="f-ic " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="7" width="18" height="13" rx="5"/><circle cx="9" cy="13.5" r="1.6" class="fill"/><circle cx="15" cy="13.5" r="1.6" class="fill"/><path d="M12 7V3.5"/></svg><span><b>Evidence watch</b><small>monthly: guidance changed</small></span></div><div class="f-card k-agent" data-in="1.4" data-fx="up"><svg class="f-ic " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="7" width="18" height="13" rx="5"/><circle cx="9" cy="13.5" r="1.6" class="fill"/><circle cx="15" cy="13.5" r="1.6" class="fill"/><path d="M12 7V3.5"/></svg><span><b>CI doctor</b><small>when CI fails</small></span></div><div class="f-card k-platform" data-in="1.85" data-fx="up"><svg class="f-ic " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 18.5h10.5a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7.6 9.2 4.7 4.7 0 0 0 7 18.5z"/></svg><span><b>Azure SRE Agent</b><small>Phase 2: a production incident</small></span></div></div>
+<div class="f-arrow k-signal f-wide" style="left:480px;top:168px;width:200px" data-in="2.6" data-fx="grow"><span>a new issue</span></div>
+<div class="f-card k-signal f-next" style="left:700px;top:152px;width:540px" data-in="3.2" data-fx="pop"><svg class="f-ic " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 8.5A8 8 0 1 0 20 13"/><path d="M19.5 3.5v5h-5"/></svg><span><b>Stage 1 again</b><small>One more issue, one more loop, the same gates.</small></span></div></div></section><section class="fs f-title" data-at="162.5" data-dur="9.5" data-ch="What ran, what did not" data-stage="0" data-caps="[[0.3, 4.4, &quot;Rehearsed on a real pull request, with real gates.&quot;], [4.6, 9.1, &quot;The agentic workflows and a Copilot session have not run yet.&quot;]]"><div class="f-main">
+<div class="f-hero f-end">
+ <h3 data-in="0.3" data-fx="pop">12 stages · 2 decisions · 1 prompt</h3>
+ <div class="f-two">
+  <div class="f-card f-list k-ok" data-in="0.9" data-fx="up"><b>What ran</b><span>Spec and build, rehearsed on draft PR #2</span><span>CI green on both commits</span><span>44 of 44 unit tests, 53 of 53 scenarios</span></div>
+  <div class="f-card f-list k-warn" data-in="1.5" data-fx="up"><b>Not yet</b><span>The agentic workflows, compiled and run</span><span>A Copilot cloud agent session</span><span>An accessibility scan of the new screens</span></div>
+ </div>
+ <p class="f-url" data-in="2.2" data-fx="fade">github.com/ibranibeny/contoso-focus-quest/pull/2</p>
+ <p class="f-foot" data-in="2.6" data-fx="fade">Contoso Focus Quest is fictional and does not diagnose or treat ADHD.</p>
+</div></div></section>
+   <div class="f-capband"><p class="f-cap"></p></div><div class="f-hud" aria-hidden="true"><span class="f-dots"><i class="f-dot" data-k="1"></i><i class="f-dot" data-k="2"></i><i class="f-dot" data-k="3"></i><i class="f-dot gate" data-k="4"></i><i class="f-dot" data-k="5"></i><i class="f-dot" data-k="6"></i><i class="f-dot" data-k="7"></i><i class="f-dot" data-k="8"></i><i class="f-dot" data-k="9"></i><i class="f-dot gate" data-k="10"></i><i class="f-dot" data-k="11"></i><i class="f-dot" data-k="12"></i></span><span class="f-hudtxt">1 prompt · 2 decisions · 12 stages</span></div><div class="f-cursor" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 2.5l13.5 12.2-6.3.6 3.6 7.3-2.6 1.2-3.5-7.4L5 21z"/></svg><i class="f-ripple"></i></div>
+  </div>
+  <button class="film-big" type="button" aria-label="Play the demo film (2:52)"><span class="tri" aria-hidden="true"></span><span>Play the demo film · 2:52</span></button>
+ </div>
+ <p class="film-subs" aria-hidden="true"></p>
+ <div class="film-bar">
+  <button class="btn small film-play" type="button" aria-label="Play">▶</button>
+  <span class="film-time" aria-hidden="true">0:00 / 2:52</span>
+  <div class="film-track"><div class="film-fill"></div><i class="film-tick" style="left:4.070%"></i><i class="film-tick" style="left:11.628%"></i><i class="film-tick" style="left:19.767%"></i><i class="film-tick" style="left:27.035%"></i><i class="film-tick" style="left:34.593%"></i><i class="film-tick" style="left:41.860%"></i><i class="film-tick" style="left:48.256%"></i><i class="film-tick" style="left:55.814%"></i><i class="film-tick" style="left:63.663%"></i><i class="film-tick" style="left:71.512%"></i><i class="film-tick" style="left:78.779%"></i><i class="film-tick" style="left:88.663%"></i><i class="film-tick" style="left:94.477%"></i>
+   <input class="film-seek" type="range" min="0" max="172" step="0.1" value="0" aria-label="Position in the film"></div>
+  <button class="btn small film-cc" type="button" aria-pressed="true" title="Captions on or off">CC</button>
+  <button class="btn small film-fs" type="button" aria-label="Full screen"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+ </div>
+ <ol class="film-chapters" aria-label="Chapters"><li><button type="button" class="f-chap" data-t="0"><span class="t">0:00</span><span class="n">Intro</span></button></li><li><button type="button" class="f-chap" data-t="7"><span class="t">0:07</span><span class="n">Requester: one prompt</span></button></li><li><button type="button" class="f-chap" data-t="20"><span class="t">0:20</span><span class="n">Requirements agent</span></button></li><li><button type="button" class="f-chap" data-t="34"><span class="t">0:34</span><span class="n">CI on the spec</span></button></li><li><button type="button" class="f-chap" data-t="46.5"><span class="t">0:46</span><span class="n">Gate 1: product owner</span></button></li><li><button type="button" class="f-chap" data-t="59.5"><span class="t">0:59</span><span class="n">Spec-to-task agent</span></button></li><li><button type="button" class="f-chap" data-t="72"><span class="t">1:12</span><span class="n">Copilot: examples first</span></button></li><li><button type="button" class="f-chap" data-t="83"><span class="t">1:23</span><span class="n">Copilot: rules test-first</span></button></li><li><button type="button" class="f-chap" data-t="96"><span class="t">1:36</span><span class="n">Copilot: app and draft PR</span></button></li><li><button type="button" class="f-chap" data-t="109.5"><span class="t">1:49</span><span class="n">CI and reviewers</span></button></li><li><button type="button" class="f-chap" data-t="123"><span class="t">2:03</span><span class="n">Gate 2: maintainer</span></button></li><li><button type="button" class="f-chap" data-t="135.5"><span class="t">2:15</span><span class="n">Deploy, then the users</span></button></li><li><button type="button" class="f-chap" data-t="152.5"><span class="t">2:32</span><span class="n">Feedback: the next request</span></button></li><li><button type="button" class="f-chap" data-t="162.5"><span class="t">2:42</span><span class="n">What ran, what did not</span></button></li></ol>
+ <details class="film-transcript"><summary>Read the film as text (captions, 14 chapters)</summary><ol><li><b>Intro</b> <span class="stamp">0:00</span><br>One request from a parent, followed all the way to a tested build.</li><li><b>Requester: one prompt</b> <span class="stamp">0:07</span><br>Dinner interrupts homework. Sari, a parent, writes one request in the Requirement issue form. The form adds the requirement label. That label is the only prompt in the whole loop.</li><li><b>Requirements agent</b> <span class="stamp">0:20</span><br>A read-only agent drafts the specification: two new rules, marked Planned, and two examples tagged wip. It cannot write to the repository. A safe output opens the pull request for people to review.</li><li><b>CI on the spec</b> <span class="stamp">0:34</span><br>CI runs on the spec pull request, and it passes before any code exists. A Planned rule may only have wip examples, so the spec can be approved first.</li><li><b>Gate 1: product owner</b> <span class="stamp">0:46</span><br>Decision one. The product owner reads two rules and two examples in plain language. The key question: does each example fail on today&#x27;s app? In the rehearsal, one did not.</li><li><b>Spec-to-task agent</b> <span class="stamp">0:59</span><br>The merge is the next signal. A second workflow writes one task issue and assigns it to Copilot. This step is a blueprint. It has not run yet.</li><li><b>Copilot: examples first</b> <span class="stamp">1:12</span><br>The implementer starts from the examples, before touching the app. Both fail, for the right reason: there is no Pause button yet.</li><li><b>Copilot: rules test-first</b> <span class="stamp">1:23</span><br>Then the rules, test first. The six new unit tests fail, because the module does not exist. Four small functions make them pass. All 44 unit tests are green.</li><li><b>Copilot: app and draft PR</b> <span class="stamp">1:36</span><br>It wires the Pause button and the welcome back, in English and in Bahasa Indonesia. Locally, 53 of 53 scenarios pass. Then it opens a draft pull request with 11 files.</li><li><b>CI and reviewers</b> <span class="stamp">1:49</span><br>GitHub runs the same gates in a clean runner. On the rehearsal pull request, verify passed. Copilot code review and the safety agent may comment, but neither counts as the approval.</li><li><b>Gate 2: maintainer</b> <span class="stamp">2:03</span><br>Decision two. A maintainer, not the person who asked Copilot, reviews the diff and merges. Our rehearsal stops here. Draft pull request 2 stays unmerged on purpose.</li><li><b>Deploy, then the users</b> <span class="stamp">2:15</span><br>After a merge, the deploy job ships it. At 18:14, Sari pauses the Homework quest. Nothing else changes: the steps and stars stay as they were. At 19:44, Raka carries on at the same step, with the full ten minutes.</li><li><b>Feedback: the next request</b> <span class="stamp">2:32</span><br>The next request arrives the same way, from people or from agents. One more issue, one more loop.</li><li><b>What ran, what did not</b> <span class="stamp">2:42</span><br>Rehearsed on a real pull request, with real gates. The agentic workflows and a Copilot session have not run yet.</li></ol></details>
+</div>
+
+ <h3 id="flow">The workflow, one lane per role</h3>
+ <p>Each lane is one real function: the requester, the product owner, each agent, the reviewers, the maintainer, the GitHub repository, GitHub Actions, GitHub Pages, the users and the feedback sources. Arrows are signals: GitHub events that start the next stage without anyone prompting again. <b>Click any box</b>, or tab to it and press <kbd>Enter</kbd>, to open what it is, its real output and how to set it up. The workflow plays on its own while it is on screen; pick a stage to stop on it, or press <b>Reduce motion</b> to keep it still.</p>
+ <div id="runPlayer" data-diagram="oneprompt" data-autoplay=""></div>
+ <h3>The stages at a glance</h3>
+ <div class="table-wrap"><table><thead><tr><th scope="col">#</th><th scope="col">Stage</th><th scope="col">Who acts</th><th scope="col">Signal or decision</th><th scope="col">What it produces</th><th scope="col">Status</th></tr></thead><tbody><tr ><td><b>1</b></td><td><b>Requester: one prompt in the Requirement form</b></td><td>Requester (a parent; in a team, anyone with a need)</td><td><code>issues: labeled</code> (requirement)</td><td>the issue text in section 2</td><td><span class="stamp">Rehearsed: text written for this scenario</span></td></tr><tr ><td><b>2</b></td><td><b>Requirements agent drafts the spec and the examples</b></td><td>Requirements agent (GitHub Agentic Workflows)</td><td>safe output <code>create-pull-request</code></td><td>2 files, +115 lines (commit 1ecb52a)</td><td><span class="stamp">Rehearsed on draft PR #2; the workflow is not compiled yet</span></td></tr><tr ><td><b>3</b></td><td><b>GitHub Actions: CI on the spec pull request is green with no code</b></td><td>GitHub Actions (deterministic)</td><td><code>pull_request</code></td><td>unit → traceability → BDD with axe-core</td><td><span class="stamp">Verified in CI on draft PR #2 (commit 1ecb52a): verify passed, deploy skipped</span></td></tr><tr ><td><b>4</b></td><td><b>Product owner decides at Gate 1</b></td><td>Product owner</td><td>merge the spec pull request</td><td></td><td><span class="stamp">Human decision; the rehearsal keeps it as a commit on PR #2</span></td></tr><tr ><td><b>5</b></td><td><b>Spec-to-task agent hands the work to Copilot</b></td><td>Spec-to-task agent (GitHub Agentic Workflows)</td><td><code>push</code> to <code>main</code> touching <code>specs/**</code></td><td>task issue "Build FR-023 and FR-024"</td><td><span class="stamp">Blueprint: new on this page, not compiled, never run</span></td></tr><tr ><td><b>6</b></td><td><b>Copilot cloud agent starts from the examples, and they fail</b></td><td>Copilot cloud agent with .github/agents/implementer.agent.md</td><td></td><td>features/step_definitions/pause.steps.mjs</td><td><span class="stamp">Rehearsed: real output, 0 of 2 passed</span></td></tr><tr ><td><b>7</b></td><td><b>Copilot cloud agent writes the rules test-first</b></td><td>Copilot cloud agent</td><td></td><td>tests/unit/pause.test.mjs, app/js/domain/pause.js</td><td><span class="stamp">Rehearsed: real output</span></td></tr><tr ><td><b>8</b></td><td><b>Copilot cloud agent builds the app and opens a draft PR</b></td><td>Copilot cloud agent</td><td></td><td>11 files, +383 / −6 lines</td><td><span class="stamp">Rehearsed: real output (offline runner)</span></td></tr><tr ><td><b>9</b></td><td><b>GitHub Actions and the reviewers check the pull request</b></td><td>GitHub Actions; Copilot code review; child-safety agent</td><td><code>pull_request</code></td><td></td><td><span class="stamp">Verified in CI on draft PR #2 (commit 96d6675): verify passed. Copilot code review requested, no review posted</span></td></tr><tr ><td><b>10</b></td><td><b>Maintainer decides at Gate 2</b></td><td>Maintainer (not the person who asked Copilot)</td><td></td><td></td><td><span class="stamp">Human decision; PR #2 stays unmerged on purpose</span></td></tr><tr ><td><b>11</b></td><td><b>Deploy job ships it; users pause at dinner and carry on</b></td><td>GitHub Actions, GitHub Pages, then the users</td><td><code>push</code> to <code>main</code></td><td>the screens in section 1, taken from the rehearsal build</td><td><span class="stamp">Rehearsal build; not deployed</span></td></tr><tr ><td><b>12</b></td><td><b>Feedback becomes the next request</b></td><td>Users; evidence watch agent; Azure SRE Agent (Phase 2)</td><td>a new issue with a label</td><td></td><td><span class="stamp">Pattern; evidence watch is configured, never run</span></td></tr></tbody></table></div>
+ <p>Why people stay at two points: Copilot cloud agent cannot approve or merge a pull request, and the person who asked Copilot for the work cannot approve its pull request either<sup class="ref"><a href="#src-G8" aria-label="Source G8">G8</a></sup>. A production deployment waits for the reviewers of its environment<sup class="ref"><a href="#src-G18" aria-label="Source G18">G18</a></sup>. Those rules are what keep "one prompt" from meaning "no one checked".</p>
+ <h3 id="agents">Every agent: how to figure it out</h3>
+ <p>Nine agents take part in or around this loop. Each card answers the same eight questions: what starts it, where it is defined, what it reads, what it may do, what it can never do, what it produces, who checks it, and how you know it worked. Open a card for the answers, the setup commands, the usual failures and what happened in the rehearsal.</p>
+ <div class="agent-grid"><button class="agent-card k-agent" type="button" data-open-detail="agent:req" aria-haspopup="dialog"><span class="ac-top"><span class="ac-icon" aria-hidden="true">🤖</span><span><span class="ac-name">Requirements agent</span><span class="ac-runs">GitHub Agentic Workflows</span></span></span><span class="ac-when">Starts when an issue gets the <code>requirement</code> label</span><span class="ac-foot"><span class="pill doc">Configured from the docs</span><span class="ac-more">The eight questions ▸</span></span></button><button class="agent-card k-agent" type="button" data-open-detail="agent:s2t" aria-haspopup="dialog"><span class="ac-top"><span class="ac-icon" aria-hidden="true">🤖</span><span><span class="ac-name">Spec-to-task agent</span><span class="ac-runs">GitHub Agentic Workflows</span></span></span><span class="ac-when">Starts when an approved spec reaches <code>main</code></span><span class="ac-foot"><span class="pill blueprint">Blueprint</span><span class="ac-more">The eight questions ▸</span></span></button><button class="agent-card k-agent" type="button" data-open-detail="agent:impl" aria-haspopup="dialog"><span class="ac-top"><span class="ac-icon" aria-hidden="true">🤖</span><span><span class="ac-name">Copilot cloud agent · implementer</span><span class="ac-runs">Copilot on GitHub Actions</span></span></span><span class="ac-when">Starts when a task issue is assigned to Copilot</span><span class="ac-foot"><span class="pill poc">Not run yet</span><span class="ac-more">The eight questions ▸</span></span></button><button class="agent-card k-agent" type="button" data-open-detail="agent:copilot-review" aria-haspopup="dialog"><span class="ac-top"><span class="ac-icon" aria-hidden="true">💬</span><span><span class="ac-name">Copilot code review</span><span class="ac-runs">GitHub (ruleset)</span></span></span><span class="ac-when">Starts when a pull request is opened for review</span><span class="ac-foot"><span class="pill poc">Requested, no review yet</span><span class="ac-more">The eight questions ▸</span></span></button><button class="agent-card k-agent" type="button" data-open-detail="agent:safety" aria-haspopup="dialog"><span class="ac-top"><span class="ac-icon" aria-hidden="true">🛡️</span><span><span class="ac-name">Child-safety reviewer</span><span class="ac-runs">GitHub Agentic Workflows</span></span></span><span class="ac-when">Starts when a pull request opens or changes</span><span class="ac-foot"><span class="pill doc">Configured from the docs</span><span class="ac-more">The eight questions ▸</span></span></button><button class="agent-card k-agent" type="button" data-open-detail="agent:bdd" aria-haspopup="dialog"><span class="ac-top"><span class="ac-icon" aria-hidden="true">🥒</span><span><span class="ac-name">BDD author</span><span class="ac-runs">Copilot custom agent</span></span></span><span class="ac-when">Starts when a person asks for more examples</span><span class="ac-foot"><span class="pill doc">Configured from the docs</span><span class="ac-more">The eight questions ▸</span></span></button><button class="agent-card k-agent" type="button" data-open-detail="agent:doctor" aria-haspopup="dialog"><span class="ac-top"><span class="ac-icon" aria-hidden="true">🩺</span><span><span class="ac-name">CI doctor</span><span class="ac-runs">GitHub Agentic Workflows</span></span></span><span class="ac-when">Starts when the <code>ci</code> workflow fails</span><span class="ac-foot"><span class="pill doc">Configured from the docs</span><span class="ac-more">The eight questions ▸</span></span></button><button class="agent-card k-signal" type="button" data-open-detail="agent:evidence" aria-haspopup="dialog"><span class="ac-top"><span class="ac-icon" aria-hidden="true">🔎</span><span><span class="ac-name">Evidence watch</span><span class="ac-runs">GitHub Agentic Workflows</span></span></span><span class="ac-when">Starts when the first day of each month</span><span class="ac-foot"><span class="pill doc">Configured from the docs</span><span class="ac-more">The eight questions ▸</span></span></button><button class="agent-card k-az" type="button" data-open-detail="agent:sre" aria-haspopup="dialog"><span class="ac-top"><span class="ac-icon" aria-hidden="true">☁️</span><span><span class="ac-name">Azure SRE Agent</span><span class="ac-runs">Azure · Phase 2</span></span></span><span class="ac-when">Starts when an alert or incident in Azure Monitor</span><span class="ac-foot"><span class="pill design">Design</span><span class="ac-more">The eight questions ▸</span></span></button></div>
+ <h4>The same eight questions work for any agent you meet</h4>
+ <p>Where to look for each answer, by kind of agent. Read the definition first; it answers questions 1 to 6 before anything runs.</p>
+ <div class="table-wrap"><table class="howto" id="howto"><thead><tr><th scope="col">Question</th><th scope="col">GitHub Agentic Workflows</th><th scope="col">Copilot cloud agent, custom agent</th><th scope="col">Copilot code review</th><th scope="col">Azure SRE Agent</th></tr></thead><tbody><tr ><td>1 · What starts it?</td><td>the <code>on:</code> block, and any <code>if:</code>, in the front matter<sup class="ref"><a href="#src-G14" aria-label="Source G14">G14</a></sup></td><td>an issue assigned to Copilot, <code>@copilot</code> in a pull request, or a workflow's <code>assign-to-agent</code><sup class="ref"><a href="#src-G6" aria-label="Source G6">G6</a>,<a href="#src-O1" aria-label="Source O1">O1</a></sup></td><td>a ruleset's automatic review, or a person requesting it<sup class="ref"><a href="#src-O7" aria-label="Source O7">O7</a></sup></td><td>an alert, a scheduled task or a question<sup class="ref"><a href="#src-Z27" aria-label="Source Z27">Z27</a></sup></td></tr><tr ><td>2 · Where is it defined?</td><td><code>.github/workflows/&lt;name&gt;.md</code>, compiled to <code>&lt;name&gt;.lock.yml</code><sup class="ref"><a href="#src-H1" aria-label="Source H1">H1</a></sup></td><td><code>.github/agents/&lt;name&gt;.agent.md</code>, <code>copilot-setup-steps.yml</code> and the custom instructions<sup class="ref"><a href="#src-G10" aria-label="Source G10">G10</a>,<a href="#src-H6" aria-label="Source H6">H6</a></sup></td><td>the ruleset, custom instructions and <code>AGENTS.md</code><sup class="ref"><a href="#src-G11" aria-label="Source G11">G11</a></sup></td><td>the agent resource and its response plans, in Azure</td></tr><tr ><td>3 · What does it read?</td><td>the Markdown under the front matter is its prompt; it reads what its tools allow</td><td>the task, the instructions and the repository</td><td>the diff, with context from the repository</td><td>Azure Monitor, Application Insights, Log Analytics and the connected repositories</td></tr><tr ><td>4 · What may it do?</td><td><code>permissions:</code>, <code>tools:</code> and <code>network:</code><sup class="ref"><a href="#src-H4" aria-label="Source H4">H4</a></sup></td><td>the agent file's <code>tools:</code>, inside its own environment</td><td>comment and suggest changes</td><td>its Azure role and tool policies (allow, ask, deny)</td></tr><tr ><td>5 · What can it never do?</td><td>write directly: the agent job is read-only<sup class="ref"><a href="#src-G16" aria-label="Source G16">G16</a></sup></td><td>push outside its own branch, or approve or merge its own pull request<sup class="ref"><a href="#src-G8" aria-label="Source G8">G8</a></sup></td><td>count as an approval, unless Copilot approvals are turned on<sup class="ref"><a href="#src-O7" aria-label="Source O7">O7</a></sup></td><td>write without approval in Review mode</td></tr><tr ><td>6 · What does it produce?</td><td>only the <code>safe-outputs:</code> it declares<sup class="ref"><a href="#src-G15" aria-label="Source G15">G15</a></sup></td><td>commits on a <code>copilot/</code> branch and one pull request</td><td>one review with comments</td><td>an investigation, proposed mitigations and a ticket</td></tr><tr ><td>7 · Who checks its work?</td><td>the next gate: CI, then a person</td><td>CI, the reviewers, then the maintainer</td><td>the maintainer</td><td>an SRE Agent administrator, then Gate 1</td></tr><tr ><td>8 · How do I know it ran?</td><td>the Actions tab, or <code>gh aw status</code><sup class="ref"><a href="#src-H1" aria-label="Source H1">H1</a></sup></td><td>the Agents tab and the session log; every commit links to it<sup class="ref"><a href="#src-O6" aria-label="Source O6">O6</a></sup></td><td>Copilot under Reviewers, then its review</td><td>the investigation thread and the ticket</td></tr></tbody></table></div>
+</div></section>
+<div hidden data-details-src="one-prompt-details.html?v=ce02551c75"></div>
+
+<section class="part" id="artifacts"><div class="wrap">
+ <span class="kicker">4 · What each stage produced</span>
+ <h2>The outputs, stage by stage</h2>
+ <p class="lead">Each block is the file the stage wrote or the output it printed. Terminal output is copied from the run, not retyped. "Offline runner" means the same feature files and step definitions run locally without network access; CI then ran the real tools.</p>
+
+ <h3>Stage 2 · The requirements agent writes the spec and the examples (SDD, BDD formulation)</h3>
+ <p>Two rules in a new Spec Kit folder, both <code>(Planned)</code>, and the clarifications the agent resolved from the constitution instead of asking Sari:</p>
+ <div class="codehead" data-file="specs/002-pause-and-resume/spec.md · requirements"><span>specs/002-pause-and-resume/spec.md · requirements</span></div><pre class="code lang-md"><code>- **FR-023** (Planned): Grown-ups MUST be able to pause a quest that is in progress, from grown-up mode only; the home screen MUST show the quest as paused until the child carries on or the day ends.
+- **FR-024** (Planned): Carrying on with a paused quest the same day MUST continue at the step where it stopped, keep the stars already earned, start the step timer again from the step's full time and welcome the child back calmly.</code></pre>
+ <details class="why"><summary>Clarifications the agent recorded</summary><div class="codehead" data-file="specs/002-pause-and-resume/spec.md · clarifications"><span>specs/002-pause-and-resume/spec.md · clarifications</span></div><pre class="code lang-md"><code><span class="c">### Session 2026-12-20</span>
+
+- Q: Who can pause a quest?
+  -&gt; A: Only a grown-up, from grown-up mode. The child's own pause button on the
+  step timer stays as it is (FR-003).
+- Q: How long does a pause last?
+  -&gt; A: Until the child carries on, and at most until the end of the day. Day
+  progress is already kept per day, so a new day starts every quest fresh.
+- Q: Does pausing change stars?
+  -&gt; A: No. Stars earned before the pause are kept; a pause neither earns nor
+  costs stars (constitution III).
+- Q: What happens to the step timer?
+  -&gt; A: It starts again from the step's full time when the child carries on, so
+  the child never comes back to <span class="s">"Time's up"</span>. Check-in and brain-break clocks
+  also start again.</code></pre></details>
+ <div class="codehead" data-file="features/pause-and-resume.feature · as opened for Gate 1"><span>features/pause-and-resume.feature · as opened for Gate 1</span></div><pre class="code lang-gherkin"><code><span class="k">Feature:</span> Pause and resume a quest
+  Life interrupts routines. A grown-up can pause a quest, and the child
+  carries on later the same day from the same step without losing stars.
+  Evidence: family request; predictable routines (NICE NG87, CDC).
+
+  <span class="k">Background:</span>
+    <span class="k">Given</span> Raka has the starter quests
+
+  <span class="t">@FR-023</span> <span class="t">@wip</span> <span class="t">@ui</span>
+  <span class="k">Scenario:</span> A grown-up pauses the quest Raka is on
+    <span class="k">Given</span> Raka is on the <span class="s">"Do 5 maths problems"</span> step of the <span class="s">"Homework quest"</span>
+    <span class="k">When</span> a grown-up pauses the <span class="s">"Homework quest"</span>
+    <span class="k">Then</span> the <span class="s">"Homework quest"</span> shows as paused on the home screen
+
+  <span class="t">@FR-024</span> <span class="t">@wip</span> <span class="t">@ui</span>
+  <span class="k">Scenario:</span> A paused quest carries on where it stopped
+    <span class="k">Given</span> Raka paused the <span class="s">"Homework quest"</span> on the <span class="s">"Do 5 maths problems"</span> step
+    <span class="k">When</span> Raka resumes the quest later the same day
+    <span class="k">Then</span> Raka sees <span class="s">"Do 5 maths problems"</span> as the step to do now
+    <span class="k">And</span> the stars Raka earned before the pause are kept
+</code></pre>
+ <figure class="termfig"><figcaption>Real output · traceability gate on the spec pull request</figcaption><pre class="term" tabindex="0">Traceability: 24 requirements in 2 spec(s) (19 built, 2 planned, 3 phase 2), 54 runnable scenario links, 7 @wip links.
+<span class="pass">No gaps.</span>
+exit 0</pre></figure>
+ <p><span class="pill ok">Verified in CI</span> On <a href="https://github.com/ibranibeny/contoso-focus-quest/pull/2">draft pull request #2</a>, commit <code>1ecb52a</code> (spec and <code>@wip</code> examples only): the <code>verify</code> job (unit tests, traceability, BDD with axe-core) <b>passed</b>; the deploy job was skipped, as it should be for a pull request (<a href="https://github.com/ibranibeny/contoso-focus-quest/actions/runs/50612688938">run 50612688938</a>).</p>
+
+ <h3>Stage 6 · Copilot starts from the examples, and they fail</h3>
+ <p>The implementer removes <code>@wip</code>, writes the step definitions and runs the examples before touching the app. It also strengthens the FR-024 example (see section 5):</p>
+ <div class="codehead" data-file="features/pause-and-resume.feature · change made at the start of the build"><span>features/pause-and-resume.feature · change made at the start of the build</span></div><pre class="code lang-diff"><code>17,19c17,20
+&lt;     Given Raka paused the "Homework quest" on the "Do 5 maths problems" step
+&lt;     When Raka resumes the quest later the same day
+&lt;     Then Raka sees "Do 5 maths problems" as the step to do now
+---
+&gt;     Given Raka has been on "Do 5 maths problems" of the "Homework quest" for 4 minutes with the timer running
+&gt;     And a grown-up pauses the "Homework quest"
+&gt;     When Raka carries on with the quest 90 minutes later
+&gt;     Then Raka is welcomed back at "Do 5 maths problems" with the full 10 minutes</code></pre>
+ <figure class="termfig"><figcaption>Real output · both examples fail before any app code exists</figcaption><pre class="term" tabindex="0">shim: 2 of 58 scenarios selected (@FR-023 or @FR-024)
+<span class="fail">  ✘ Pause and resume a quest › A grown-up pauses the quest Raka is on  [FAILED] at: a grown-up pauses the "Homework quest"</span>
+      locator.click: Timeout 30000ms exceeded.
+      Call log:
+<span class="pass">        - waiting for getByTestId('pause-homework')</span>
+      
+<span class="fail">  ✘ Pause and resume a quest › A paused quest carries on where it stopped  [FAILED] at: a grown-up pauses the "Homework quest"</span>
+      locator.click: Timeout 30000ms exceeded.
+      Call log:
+<span class="pass">        - waiting for getByTestId('pause-homework')</span>
+      
+
+2 scenarios: 0 passed, 2 failed
+exit 1</pre></figure>
+
+ <h3>Stage 7 · Rules, test-first</h3>
+ <figure class="termfig"><figcaption>Real output · the new unit tests fail first (excerpt)</figcaption><pre class="term" tabindex="0">Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'app/js/domain/pause.js' imported from tests/unit/pause.test.mjs
+<span class="dim">ℹ tests 1</span>
+<span class="dim">ℹ pass 0</span>
+<span class="dim">ℹ fail 1</span>
+exit 1</pre></figure>
+ <div class="codehead" data-file="app/js/domain/pause.js"><span>app/js/domain/pause.js</span></div><pre class="code lang-js"><code><span class="c">// Pause and resume a quest (FR-023, FR-024). A pause lives in today's quest</span>
+<span class="c">// entry, so it ends with the day. Pausing never changes finished steps or stars</span>
+<span class="c">// (constitution III): it only records when the quest was put on hold.</span>
+import { isComplete } from <span class="s">'./routine.js'</span>;
+
+export const isPaused = (entry) =&gt; entry?.pausedAt != null;
+
+/** A quest can be paused once a step is finished today and until it is complete. */
+export function canPause(routine, entry) {
+  return Boolean(entry) &amp;&amp; !isPaused(entry) &amp;&amp; !isComplete(routine, entry.done ?? []);
+}
+
+/** Returns a new entry with the pause, or the same entry when it cannot be paused. */
+export function pause(routine, entry, at) {
+  if (!canPause(routine, entry)) return entry;
+  return { ...entry, pausedAt: at };
+}
+
+/** Carrying on keeps the finished steps and stars and records when it happened. */
+export function resume(entry, at) {
+  if (!isPaused(entry)) return entry;
+  const { pausedAt, ...rest } = entry;
+  return { ...rest, resumedAt: at };
+}
+</code></pre>
+ <figure class="termfig"><figcaption>Real output · the new unit tests pass, with all 38 earlier ones (excerpt)</figcaption><pre class="term" tabindex="0"><span class="pass">✔ FR-023 a quest in progress can be paused, and the time is recorded (0.872329ms)</span>
+<span class="pass">✔ FR-023 a quest that has not started or is complete cannot be paused (1.258269ms)</span>
+<span class="pass">✔ FR-023 pausing twice keeps the first pause (0.113989ms)</span>
+<span class="pass">✔ FR-024 carrying on continues at the same step and clears the pause (0.814923ms)</span>
+<span class="pass">✔ FR-024 carrying on with a quest that is not paused changes nothing (0.116545ms)</span>
+<span class="pass">✔ SC-009 pausing and carrying on never change stars (0.115211ms)</span>
+<span class="dim">ℹ tests 44</span>
+<span class="dim">ℹ pass 44</span>
+<span class="dim">ℹ fail 0</span>
+exit 0</pre></figure>
+
+ <h3>Stage 8 · The app, then every gate</h3>
+ <details class="why"><summary>The app change (main.js, i18n.js, app.css, sw.js)</summary><div class="codehead" data-file="git diff · app/"><span>git diff · app/</span></div><pre class="code lang-diff"><code>--- a/app/js/main.js
++++ b/app/js/main.js
+@@ -8,2 +8,3 @@
+ import * as REP from './domain/report.js';
++import * as PZ from './domain/pause.js';
+ import { ICONS, REWARD_ICONS } from './domain/defaults.js';
+@@ -40,3 +41,3 @@
+ const rt = {
+-  timer: null, timerStepId: null, timeUpShown: false,
++  timer: null, timerStepId: null, timeUpShown: false, welcome: '',
+   focusSinceBreak: 0, focusSinceCheckIn: 0, lastTick: null, lastSave: 0,
+@@ -369,4 +370,5 @@
+     const done = R.isComplete(r, doneIdsFor(r.id));
++    const paused = PZ.isPaused(day.routines[r.id]);
+     return h('li', {},
+-      h('a', { href: `#/quest/${r.id}`, class: `quest-card c-${r.color ?? 'sun'}${done ? ' is-done' : ''}`, 'data-testid': `quest-${r.id}` },
++      h('a', { href: `#/quest/${r.id}`, class: `quest-card c-${r.color ?? 'sun'}${done ? ' is-done' : ''}${paused ? ' is-paused' : ''}`, 'data-testid': `quest-${r.id}`, 'data-paused': paused ? 'true' : null },
+         h('span', { class: 'quest-icon', 'aria-hidden': 'true' }, r.icon ?? '⭐'),
+@@ -374,3 +376,3 @@
+           h('span', { class: 'quest-title' }, label(r)),
+-          h('span', { class: 'quest-sub' }, done ? `✅ ${t('home.questDone')}` : p.left === 1 ? t('home.oneLeft') : t('home.stepsLeft', { n: p.left }))),
++          h('span', { class: 'quest-sub' }, done ? `✅ ${t('home.questDone')}` : paused ? `⏸ ${t('home.paused')}` : p.left === 1 ? t('home.oneLeft') : t('home.stepsLeft', { n: p.left }))),
+         h('span', { class: 'quest-meter', 'aria-hidden': 'true' }, h('span', { class: 'quest-meter-fill', style: null, dataset: { pct: Math.round(p.fraction * 100) } }))));
+@@ -409,2 +411,3 @@
+   setMode('child');
++  if (PZ.isPaused(today().routines[id])) carryOn(routine);
+   if (activeQuestId !== id) { rt.timer = null; rt.timerStepId = null; }
+@@ -424,4 +427,7 @@
+ 
++  const welcome = rt.welcome;
++  rt.welcome = '';
+   screen(label(routine),
+     h('a', { href: '#/home', class: 'back-link' }, '← ', t('quest.back')),
++    welcome ? h('p', { class: 'card notice welcome', 'data-testid': 'welcome-back' }, '👋 ', welcome) : null,
+     h('div', { class: 'path', 'aria-hidden': 'true' }, stones),
+@@ -447,2 +453,18 @@
+   else if (step.minutes) drawStaticTimer(step.minutes);
++}
++
++// FR-024: carry on at the same step with the same stars. The step timer and the
++// check-in and brain-break clocks start again, so the child never comes back to
++// "Time's up" after an interruption.
++function carryOn(routine) {
++  const day = today();
++  day.routines[routine.id] = PZ.resume(day.routines[routine.id], now());
++  rt.timer = null;
++  rt.timerStepId = null;
++  rt.timeUpShown = false;
++  rt.focusSinceBreak = 0;
++  rt.focusSinceCheckIn = 0;
++  rt.welcome = t('quest.welcomeBack', { step: label(R.currentStep(routine, doneIdsFor(routine.id))) });
++  persist();
++  announce(rt.welcome);
+ }
+@@ -645,4 +667,11 @@
+     fill.style.width = `${Math.round(p.fraction * 100)}%`;
++    const entry = day.routines[r.id];
++    const hold = PZ.isPaused(entry)
++      ? h('span', { class: 'paused-chip', 'data-testid': `paused-${r.id}` }, '⏸ ', t('parent.paused'))
++      : PZ.canPause(r, entry)
++        ? h('button', { class: 'btn mini', type: 'button', 'data-testid': `pause-${r.id}`, 'aria-label': t('parent.pauseQuest', { quest: label(r) }), onclick: () =&gt; pauseQuest(r.id) }, '⏸ ', t('parent.pause'))
++        : null;
+     return h('li', { class: 'row' }, h('span', { 'aria-hidden': 'true' }, r.icon), h('span', { class: 'grow' }, label(r)),
+-      h('span', { class: 'meter wide', 'aria-hidden': 'true' }, fill), h('span', { class: 'num' }, `${p.done}/${p.total}`));
++      h('span', { class: 'meter wide', 'aria-hidden': 'true' }, fill), h('span', { class: 'num' }, `${p.done}/${p.total}`),
++      hold ? h('span', { class: 'row-action' }, hold) : null);
+   });
+@@ -667,2 +696,13 @@
+     h('p', { class: 'muted small disclaimer' }, t('privacy.disclaimer')));
++}
++
++// FR-023: only a grown-up pauses a quest, from the dashboard.
++function pauseQuest(rid) {
++  const day = today();
++  const routine = routineById(rid);
++  day.routines[rid] = PZ.pause(routine, day.routines[rid], now());
++  if (activeQuestId === rid) { rt.timer = null; rt.timerStepId = null; }
++  persist();
++  renderParent();
++  announce(t('parent.pausedNote', { quest: label(routine) }));
+ }
+--- a/app/js/i18n.js
++++ b/app/js/i18n.js
+@@ -23,2 +23,3 @@
+     'home.questDone': 'Done!',
++    'home.paused': 'Paused · tap to carry on',
+     'home.allDone': 'All quests are done for today!',
+@@ -37,2 +38,3 @@
+     'quest.back': 'Back to quests',
++    'quest.welcomeBack': 'Welcome back! You stopped at "{step}".',
+     'quest.progress': 'Step {i} of {n}',
+@@ -92,2 +94,6 @@
+     'parent.today': 'Today',
++    'parent.pause': 'Pause',
++    'parent.pauseQuest': 'Pause the {quest}',
++    'parent.paused': 'Paused',
++    'parent.pausedNote': '{quest} is paused.',
+     'parent.week': 'Stars this week',
+@@ -221,2 +227,3 @@
+     'home.questDone': 'Selesai!',
++    'home.paused': 'Dijeda · ketuk untuk lanjut',
+     'home.allDone': 'Semua misi hari ini selesai!',
+@@ -235,2 +242,3 @@
+     'quest.back': 'Kembali ke misi',
++    'quest.welcomeBack': 'Selamat datang kembali! Kamu berhenti di "{step}".',
+     'quest.progress': 'Langkah {i} dari {n}',
+@@ -290,2 +298,6 @@
+     'parent.today': 'Hari ini',
++    'parent.pause': 'Jeda',
++    'parent.pauseQuest': 'Jeda {quest}',
++    'parent.paused': 'Dijeda',
++    'parent.pausedNote': '{quest} dijeda.',
+     'parent.week': 'Bintang minggu ini',
+--- a/app/css/app.css
++++ b/app/css/app.css
+@@ -133,2 +133,3 @@
+ .quest-card.is-done { background: var(--mint); border-color: #b5e6cf; }
++.quest-card.is-paused { background: #f3f1ec; border-color: #b9b2a2; border-style: dashed; }
+ .quest-icon { grid-row: span 2; font-size: 2.6rem; width: 64px; height: 64px; display: grid; place-items: center; background: rgba(255, 255, 255, 0.7); border-radius: 18px; }
+@@ -224,2 +225,5 @@
+ .num { font-variant-numeric: tabular-nums; font-weight: 800; }
++.rows .row { flex-wrap: wrap; }
++.row-action { flex-basis: 100%; display: flex; justify-content: flex-end; }
++.paused-chip { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 999px; background: #e9ecf5; color: var(--ink); font-weight: 800; white-space: nowrap; }
+ .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+--- a/app/sw.js
++++ b/app/sw.js
+@@ -2,3 +2,3 @@
+ // Requests to any other origin are never touched (the app makes none).
+-const CACHE = 'focus-quest-v1';
++const CACHE = 'focus-quest-v2';
+ const SHELL = [
+@@ -7,3 +7,3 @@
+   './js/domain/timer.js', './js/domain/routine.js', './js/domain/rewards.js', './js/domain/session.js',
+-  './js/domain/privacy.js', './js/domain/report.js', './js/domain/defaults.js',
++  './js/domain/privacy.js', './js/domain/report.js', './js/domain/defaults.js', './js/domain/pause.js',
+ ];</code></pre></details>
+ <figure class="termfig"><figcaption>Real output · the two examples pass (offline runner)</figcaption><pre class="term" tabindex="0">shim: 2 of 58 scenarios selected (@FR-023 or @FR-024)
+<span class="pass">  ✔ Pause and resume a quest › A grown-up pauses the quest Raka is on</span>
+<span class="pass">  ✔ Pause and resume a quest › A paused quest carries on where it stopped</span>
+
+2 scenarios: 2 passed, 0 failed
+exit 0</pre></figure>
+ <figure class="termfig"><figcaption>Real output · traceability after (Planned) and @wip were removed together</figcaption><pre class="term" tabindex="0">Traceability: 24 requirements in 2 spec(s) (21 built, 0 planned, 3 phase 2), 56 runnable scenario links, 5 @wip links.
+<span class="pass">No gaps.</span>
+exit 0</pre></figure>
+ <figure class="termfig"><figcaption>Real output · every runnable scenario (offline runner, last lines)</figcaption><pre class="term" tabindex="0">53 scenarios: 53 passed, 0 failed
+exit 0</pre></figure>
+ <div class="table-wrap"><table><thead><tr><th scope="col">File</th><th scope="col">Added</th><th scope="col">Removed</th><th scope="col">Change</th></tr></thead><tbody><tr ><td><code>specs/002-pause-and-resume/spec.md</code></td><td>+95</td><td>0</td><td>new</td></tr><tr ><td><code>specs/002-pause-and-resume/plan.md</code></td><td>+54</td><td>0</td><td>new</td></tr><tr ><td><code>specs/002-pause-and-resume/tasks.md</code></td><td>+27</td><td>0</td><td>new</td></tr><tr ><td><code>features/pause-and-resume.feature</code></td><td>+21</td><td>0</td><td>new</td></tr><tr ><td><code>features/step_definitions/pause.steps.mjs</code></td><td>+54</td><td>0</td><td>new</td></tr><tr ><td><code>tests/unit/pause.test.mjs</code></td><td>+46</td><td>0</td><td>new</td></tr><tr ><td><code>app/js/domain/pause.js</code></td><td>+24</td><td>0</td><td>new</td></tr><tr ><td><code>app/js/main.js</code></td><td>+44</td><td>−4</td><td>changed</td></tr><tr ><td><code>app/js/i18n.js</code></td><td>+12</td><td>0</td><td>changed</td></tr><tr ><td><code>app/css/app.css</code></td><td>+4</td><td>0</td><td>changed</td></tr><tr ><td><code>app/sw.js</code></td><td>+2</td><td>−2</td><td>changed</td></tr><tr ><td><b>Total</b></td><td><b>+383</b></td><td><b>−6</b></td><td>11 files</td></tr></tbody></table></div>
+
+ <h3>Stage 9 · Gate 2 checks on GitHub</h3>
+ <p><span class="pill ok">Verified in CI</span> Commit <code>96d6675</code> (the build): the <code>verify</code> job <b>passed</b> in a clean GitHub runner with the real Cucumber, Playwright and axe-core, so the offline results above hold on GitHub too; the deploy job was skipped (<a href="https://github.com/ibranibeny/contoso-focus-quest/actions/runs/50621960970">run 50621960970</a>).</p>
+ <p>Copilot code review was requested automatically on the pull request but had not posted a review when this page was built, so there are no review comments to show. In the ruleset rule that requests Copilot code review automatically, reviewing draft pull requests is a separate option<sup class="ref"><a href="#src-G11" aria-label="Source G11">G11</a></sup>.</p>
+</div></section>
+
+<section class="part" id="finding"><div class="wrap">
+ <span class="kicker">5 · The finding</span>
+ <h2>An example passed before the code existed, so it specified nothing</h2>
+ <p class="lead">The FR-024 example approved at Gate 1 said: Raka paused the quest, resumes later the same day, sees "Do 5 maths problems" and keeps his stars. When the build stage removed <code>@wip</code> and ran it against today's app, it <b>passed</b>. Today's app already keeps the finished steps of the day, so the example described the old behaviour, not the new one.</p>
+ <figure class="termfig"><figcaption>Real output · the examples exactly as approved at Gate 1, run before any code</figcaption><pre class="term" tabindex="0">shim: 2 of 58 scenarios selected (@FR-023 or @FR-024)
+<span class="fail">  ✘ Pause and resume a quest › A grown-up pauses the quest Raka is on  [FAILED] at: a grown-up pauses the "Homework quest"</span>
+      locator.click: Timeout 30000ms exceeded.
+      Call log:
+<span class="pass">        - waiting for getByTestId('pause-homework')</span>
+      
+<span class="pass">  ✔ Pause and resume a quest › A paused quest carries on where it stopped</span>
+
+2 scenarios: 1 passed, 1 failed
+exit 1</pre></figure>
+ <p>Every gate would have stayed green whether or not FR-024 was built. The traceability gate checks that a rule has an example; it cannot check that the example fails first. The build stage therefore rewrote the example in FR-024's own words: the child is welcomed back and the step timer starts again at the full 10 minutes. That version failed until the code existed.</p>
+ <div class="note"><strong>Make "red first" part of the loop</strong>
+  <ul>
+   <li><b>At Gate 1</b>, ask of every example: would this fail on today's app?</li>
+   <li><b>In the implementer agent</b>, run the new scenarios before changing code. If one already passes, stop with <code>## BLOCKED</code> and send it back to Gate 1 instead of building.</li>
+   <li><b>Changing an approved example</b> during the build is a spec change. Say so in the pull request, so the reviewer at Gate 2 sees it.</li>
+  </ul>
+ </div>
+ <h3>A second gap of the same kind: green is not the same as scanned</h3>
+ <p>CI ran axe-core and passed. But the accessibility scenarios open the home screen and the dashboard with starter data, where no quest is in progress, so the new Pause button and the paused card never appeared on screen while axe-core looked. An example such as "an accessibility check runs on the dashboard while a quest is in progress" closes that gap; until then the new screens are covered by design rules (44 px targets, text contrast), not by a scan.</p>
+ <p>This is the value of rehearsing the loop before trusting it: the agents followed their instructions, the gates were green, and a person reading the output still found two gaps.</p>
+</div></section>
+
+<section class="part" id="setup"><div class="wrap">
+ <span class="kicker">6 · Set it up</span>
+ <h2>What makes one prompt enough</h2>
+ <p class="lead">Each piece below exists in the Focus Quest repository except the spec-to-task workflow, which this page adds as a blueprint. Each row links to GitHub Docs, the GitHub Agentic Workflows docs or Microsoft Learn.</p>
+ <div class="table-wrap"><table><thead><tr><th scope="col">Piece</th><th scope="col">Where</th><th scope="col">What it does</th></tr></thead><tbody><tr ><td>Rules every agent reads</td><td><code>.specify/memory/constitution.md</code>, <code>.github/copilot-instructions.md</code>, <code>AGENTS.md</code></td><td>One set of non-negotiables: no treatment claims, no random rewards, privacy, both languages, never weaken a test.<sup class="ref"><a href="#src-G9" aria-label="Source G9">G9</a>,<a href="#src-G28" aria-label="Source G28">G28</a></sup></td></tr><tr ><td>The prompt</td><td><code>.github/ISSUE_TEMPLATE/requirement.yml</code> and the <code>requirement</code> label</td><td>A structured request with Given/When/Then examples and child-safety ticks; the label is the signal.</td></tr><tr ><td>Requirements agent</td><td><code>.github/workflows/requirement-intake.md</code> (GitHub Agentic Workflows)</td><td>A read-only agent drafts the spec and <code>@wip</code> examples; a safe output opens the pull request.<sup class="ref"><a href="#src-G13" aria-label="Source G13">G13</a>,<a href="#src-G14" aria-label="Source G14">G14</a>,<a href="#src-G15" aria-label="Source G15">G15</a>,<a href="#src-H5" aria-label="Source H5">H5</a></sup></td></tr><tr ><td>CI on agent pull requests</td><td>secret <code>GH_AW_CI_TRIGGER_TOKEN</code></td><td>Runs for pull requests opened with the workflow token wait for someone to approve them; this token pushes an extra empty commit so the gates start on their own.<sup class="ref"><a href="#src-H3" aria-label="Source H3">H3</a>,<a href="#src-O8" aria-label="Source O8">O8</a></sup></td></tr><tr ><td>Spec-to-task (new)</td><td><code>.github/workflows/spec-to-task.md</code> and secret <code>GH_AW_AGENT_TOKEN</code></td><td>After Gate 1, opens the task issue already assigned to Copilot. Assigning Copilot from a workflow needs a personal access token.<sup class="ref"><a href="#src-O1" aria-label="Source O1">O1</a>,<a href="#src-O2" aria-label="Source O2">O2</a></sup></td></tr><tr ><td>The builder</td><td><code>.github/agents/implementer.agent.md</code>, Copilot cloud agent</td><td>Examples first, rules test-first, one branch and one pull request per task. GitHub.com ignores the <code>handoffs</code> field, so chain agents with workflows and labels.<sup class="ref"><a href="#src-G6" aria-label="Source G6">G6</a>,<a href="#src-G7" aria-label="Source G7">G7</a>,<a href="#src-G10" aria-label="Source G10">G10</a></sup></td></tr><tr ><td>The agent's environment</td><td><code>.github/workflows/copilot-setup-steps.yml</code></td><td>Node, Playwright and Chromium ready, so Copilot can run the BDD suite. One job, on the default branch, up to 59 minutes; it applies to sessions that run on GitHub Actions.<sup class="ref"><a href="#src-H6" aria-label="Source H6">H6</a></sup></td></tr><tr ><td>Gate 2</td><td>ruleset on <code>main</code>: required check <code>verify</code> and 1 approval; automatic Copilot code review; <code>child-safety-review.md</code></td><td>Nothing merges red. Reviewers comment; a person approves and merges.<sup class="ref"><a href="#src-G8" aria-label="Source G8">G8</a>,<a href="#src-G11" aria-label="Source G11">G11</a>,<a href="#src-G20" aria-label="Source G20">G20</a></sup></td></tr><tr ><td>Workflow runs on Copilot's pull requests</td><td>setting: Require approval for workflow runs</td><td>Keep it on: someone with write access presses Approve and run workflows before CI runs Copilot's code.<sup class="ref"><a href="#src-H7" aria-label="Source H7">H7</a></sup></td></tr><tr ><td>Gate 3 (Azure, Phase 2)</td><td>environment <code>production</code> with required reviewers; OpenID Connect federated credential; Bicep what-if</td><td>No Azure secret is stored in GitHub; the deployment waits for a reviewer after a previewed change.<sup class="ref"><a href="#src-G18" aria-label="Source G18">G18</a>,<a href="#src-Z28" aria-label="Source Z28">Z28</a>,<a href="#src-Z29" aria-label="Source Z29">Z29</a>,<a href="#src-H12" aria-label="Source H12">H12</a></sup></td></tr><tr ><td>Azure for the agent (optional)</td><td>Azure MCP Server, or <code>azd coding-agent config</code></td><td>Lets Copilot read Azure with a scoped managed identity; the azd route grants Reader by default.<sup class="ref"><a href="#src-O3" aria-label="Source O3">O3</a>,<a href="#src-O4" aria-label="Source O4">O4</a></sup></td></tr><tr ><td>Close the loop</td><td><code>evidence-watch.md</code>; Azure SRE Agent</td><td>New evidence or a production incident becomes an issue: the next prompt.<sup class="ref"><a href="#src-Z27" aria-label="Source Z27">Z27</a></sup></td></tr></tbody></table></div>
+ <h3>The missing link: spec-to-task</h3>
+ <p>Today, Lab 8 of the hands-on guidance asks you to open the task issue and assign it to Copilot yourself. This workflow removes that step, so the requirement issue is the only prompt. It uses the documented <code>create-issue</code> safe output with <code>assignees: [copilot]</code><sup class="ref"><a href="#src-O2" aria-label="Source O2">O2</a></sup>. To choose the <code>implementer</code> custom agent explicitly, use the <code>assign-to-agent</code> safe output with <code>custom-agent</code> instead<sup class="ref"><a href="#src-O1" aria-label="Source O1">O1</a></sup>.</p>
+ <div class="codehead" data-file=".github/workflows/spec-to-task.md · blueprint, not compiled"><span>.github/workflows/spec-to-task.md · blueprint, not compiled</span></div><pre class="code lang-md"><code>---
+description: When an approved spec reaches main, open one task issue for Copilot cloud agent.
+on:
+  push:
+    branches: [main]
+    paths: [<span class="s">"specs/**/spec.md"</span>]
+permissions:
+  contents: read
+  issues: read
+engine: copilot
+tools:
+  github:
+    toolsets: [default]
+  bash: [<span class="s">"node scripts/trace.mjs"</span>, <span class="s">"git log"</span>, <span class="s">"git diff"</span>, <span class="s">"cat"</span>, <span class="s">"grep"</span>, <span class="s">"ls"</span>]
+safe-outputs:
+  create-issue:
+    title-prefix: <span class="s">"[task] "</span>
+    labels: [task]
+    assignees: [copilot]
+    max: 1
+    github-token: ${{ secrets.GH_AW_AGENT_TOKEN }}
+timeout-minutes: 10
+---
+
+<span class="c"># Spec-to-task agent</span>
+
+An approved spec change was merged to `main`. In the changed `specs/*/spec.md`,
+find the requirements still marked `(Planned)` that have `@wip` scenarios.
+
+- If there are none, do nothing.
+- Otherwise create one task issue titled <span class="s">"Build FR-NNN ..."</span>. List the FRs, the
+  `@wip` scenarios to start from and these rules for the builder:
+  1. Follow `.github/agents/implementer.agent.md` and the constitution.
+  2. Write `plan.md` and `tasks.md` for the spec first.
+  3. Remove `@wip` and run the new scenarios before changing code. If any of
+     them already passes, stop with `## BLOCKED`: the example needs Gate 1 again.
+  4. Remove `(Planned)` and `@wip` in the same pull request.
+</code></pre>
+ <div class="note warn"><strong>Before you switch it on</strong>Compile it with <code>gh aw compile</code> and commit the generated lock file with it<sup class="ref"><a href="#src-H1" aria-label="Source H1">H1</a></sup>. Create the token with only the repository permissions the docs list, and set an expiry. Run it on a test repository first.</div>
+ <h3>Three ways to start from one prompt</h3>
+ <div class="table-wrap"><table><thead><tr><th scope="col">Option</th><th scope="col">The one prompt</th><th scope="col">What runs by itself</th><th scope="col">Where a person decides</th></tr></thead><tbody><tr ><td><b>Spec Kit workflow</b>, on your machine<sup class="ref"><a href="#src-O5" aria-label="Source O5">O5</a></sup></td><td><code>specify workflow run speckit --input spec="…"</code></td><td>specify → plan → tasks → implement</td><td>review gates after the spec and the plan, then your pull request</td></tr><tr ><td><b>One cloud agent task</b><sup class="ref"><a href="#src-G5" aria-label="Source G5">G5</a>,<a href="#src-G10" aria-label="Source G10">G10</a></sup></td><td>an issue assigned to Copilot with an orchestrator custom agent</td><td>a plan, then spec, examples, code and tests in one pull request</td><td>approve the plan before code, then merge</td></tr><tr ><td><b>Event-driven chain</b> (this page)<sup class="ref"><a href="#src-G13" aria-label="Source G13">G13</a>,<a href="#src-O1" aria-label="Source O1">O1</a></sup></td><td>a Requirement issue</td><td>spec pull request, task, build, checks, deployment</td><td>Gate 1 and Gate 2; Gate 3 on Azure</td></tr></tbody></table></div>
+ <p>The chain suits teams, because people who never open an editor (a parent, a teacher, a product owner) can start it, and every hand-off leaves a pull request someone can read.</p>
+</div></section>
+
+<section class="part" id="status"><div class="wrap">
+ <span class="kicker">7 · What is proven and what is not</span>
+ <h2>Honest status</h2>
+ <div class="table-wrap"><table><thead><tr><th scope="col">What</th><th scope="col">Status</th><th scope="col">Evidence</th></tr></thead><tbody><tr ><td>The prompt (issue text)</td><td><span class="pill design">Written for this scenario</span></td><td>Section 2</td></tr><tr ><td>Spec stage: FR-023, FR-024 and <code>@wip</code> examples</td><td><span class="pill ok">Rehearsed, CI passed</span></td><td>Commit <code>1ecb52a</code> on <a href="https://github.com/ibranibeny/contoso-focus-quest/pull/2">PR #2</a>, by an AI assistant following <code>requirement-intake.md</code></td></tr><tr ><td>Build stage: tests, rules, app</td><td><span class="pill ok">Rehearsed, CI passed on GitHub</span></td><td>Commit <code>96d6675</code>; locally 44 of 44 unit tests and 53 of 53 scenarios (offline runner); by an AI assistant following <code>implementer.agent.md</code>, not by Copilot</td></tr><tr ><td>Accessibility scan of the new screens</td><td><span class="pill poc">Not covered yet</span></td><td>axe-core ran in CI on screens without a quest in progress, so the Pause button and the paused card were not scanned (section 5)</td></tr><tr ><td>Copilot code review of the build</td><td><span class="pill poc">Requested, no review yet</span></td><td>Requested automatically on PR #2; no review posted by 20 December 2026</td></tr><tr ><td>Requirements and child-safety agents (GitHub Agentic Workflows)</td><td><span class="pill doc">Configured from the docs</span></td><td>Sources in the repository; not compiled, never run</td></tr><tr ><td>Spec-to-task workflow</td><td><span class="pill blueprint">Blueprint</span></td><td>Section 6; not compiled, never run</td></tr><tr ><td>Copilot cloud agent building the task</td><td><span class="pill poc">Not run yet</span></td><td>No session has run on this repository</td></tr><tr ><td>Demo film (section 3)</td><td><span class="pill design">Illustration from real outputs</span></td><td>The request text, files, test output, CI results and app screens are real; the GitHub screens are simplified drawings</td></tr><tr ><td>Agent pop-ups (section 3)</td><td><span class="pill doc">From the repository and the docs</span></td><td>Definitions quoted from the repository files; setup steps from GitHub Docs, GitHub Agentic Workflows docs and Microsoft Learn</td></tr><tr ><td>The pause feature for families</td><td><span class="pill poc">Not shipped</span></td><td>PR #2 stays a draft on purpose: Labs 4 to 8 build this change by hand. Not tested with children (SC-001).</td></tr></tbody></table></div>
+ <p>To prove the last rows, run the hands-on labs in your own copy, compile the agentic workflows, and give Copilot a real task issue. Compare its pull request with PR #2: same rules, same gates, and you can read both.</p>
+</div></section>
+
+<section class="part" id="sources"><div class="wrap">
+ <span class="kicker">Checked on 20 December 2026</span>
+ <h2>Sources</h2>
+ <p class="lead">Every reference mark on this page links here.</p>
+ <h3>One prompt: driving agents from workflows</h3><ul class="sources"><li id="src-O1"><span class="sid">O1</span> <a href="https://github.github.com/gh-aw/reference/copilot-cloud-agent/" rel="noopener">Copilot Cloud Agent: create-agent-session and assign-to-agent</a> - GitHub Agentic Workflows docs, 2026. <span class="stamp">Both need a fine-grained personal access token (metadata read; actions, contents, issues and pull requests read and write) or a classic token with repo; GitHub App tokens are rejected; GH_AW_AGENT_TOKEN.</span></li><li id="src-O2"><span class="sid">O2</span> <a href="https://github.github.com/gh-aw/reference/safe-outputs/" rel="noopener">Safe outputs reference</a> - GitHub Agentic Workflows docs, 2026. <span class="stamp">create-issue accepts assignees: [copilot]; assign-to-agent accepts custom-agent; merge-pull-request is experimental.</span></li><li id="src-O3"><span class="sid">O3</span> <a href="https://learn.microsoft.com/en-us/azure/developer/azure-mcp-server/how-to/github-copilot-cloud-agent" rel="noopener">Connect GitHub Copilot Cloud Agent to the Azure MCP Server</a> - Microsoft Learn, 2026. <span class="stamp">Azure tools for the cloud agent through the Azure MCP Server.</span></li><li id="src-O4"><span class="sid">O4</span> <a href="https://learn.microsoft.com/en-us/azure/developer/azure-developer-cli/extensions/copilot-coding-agent-extension" rel="noopener">Enable Copilot Cloud Agent Azure access with the azd extension</a> - Microsoft Learn, 2026. <span class="stamp">azd coding-agent config: a managed identity with the Reader role by default; writes copilot-setup-steps.yml.</span></li><li id="src-O5"><span class="sid">O5</span> <a href="https://github.github.io/spec-kit/workflows/overview.html" rel="noopener">Spec Kit workflows</a> - Spec Kit docs, 2026. <span class="stamp">The bundled workflow runs specify, plan, tasks and implement, with review gates after specification and planning.</span></li><li id="src-O6"><span class="sid">O6</span> <a href="https://docs.github.com/en/copilot/how-tos/copilot-on-github/use-copilot-agents/manage-and-track-agents" rel="noopener">Managing agent sessions</a> - GitHub Docs, 2026. <span class="stamp">Sessions appear in the agents panel and in the All sessions view of the repository Agents tab; each commit links to its session log; Copilot is the author and the person who started the task the co-author.</span></li><li id="src-O8"><span class="sid">O8</span> <a href="https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows" rel="noopener">Events that trigger workflows</a> - GitHub Docs, 2026. <span class="stamp">issues and workflow_run only start a workflow whose file is on the default branch; runs for pull requests opened or updated with GITHUB_TOKEN require approval by someone with write access.</span></li><li id="src-O7"><span class="sid">O7</span> <a href="https://docs.github.com/en/copilot/concepts/agent-capabilities/agent-powered-workflows-and-operations/code-review" rel="noopener">Agentic code review (Copilot code review)</a> - GitHub Docs, 2026. <span class="stamp">Automatic reviews: on opening, when a draft is marked ready, and optionally on new pushes and draft pull requests. By default its reviews do not count toward required approvals; Copilot approvals are opt-in.</span></li></ul><h3>Hands-on setup</h3><ul class="sources"><li id="src-H1"><span class="sid">H1</span> <a href="https://github.github.com/gh-aw/setup/quick-start/" rel="noopener">GitHub Agentic Workflows quickstart</a> - GitHub, 2026. <span class="stamp">gh 2.0+, gh auth login --scopes repo,workflow, gh extension install github/gh-aw, COPILOT_GITHUB_TOKEN, commit the .md and the .lock.yml.</span></li><li id="src-H2"><span class="sid">H2</span> <a href="https://github.github.com/gh-aw/reference/auth/" rel="noopener">gh-aw: authentication</a> - GitHub, 2026. <span class="stamp">copilot-requests: write for organisation billing; COPILOT_GITHUB_TOKEN as the alternative; gh aw secrets set.</span></li><li id="src-H3"><span class="sid">H3</span> <a href="https://github.github.com/gh-aw/reference/triggering-ci/" rel="noopener">gh-aw: triggering CI</a> - GitHub, 2026. <span class="stamp">Pull requests created with GITHUB_TOKEN do not trigger CI; GH_AW_CI_TRIGGER_TOKEN with Contents read and write pushes an extra empty commit.</span></li><li id="src-H4"><span class="sid">H4</span> <a href="https://github.github.com/gh-aw/reference/tools/" rel="noopener">gh-aw: tools</a> - GitHub, 2026. <span class="stamp">edit, bash allow-lists, web-fetch, GitHub toolsets.</span></li><li id="src-H5"><span class="sid">H5</span> <a href="https://docs.github.com/en/actions/tutorials/develop-agentic-workflows-in-github-actions" rel="noopener">Develop agentic workflows in GitHub Actions</a> - GitHub Docs, 2026. <span class="stamp">Personal repositories: COPILOT_GITHUB_TOKEN with Copilot Requests set to Read; organisation repositories: copilot-requests: write.</span></li><li id="src-H6"><span class="sid">H6</span> <a href="https://docs.github.com/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/customize-the-agent-environment" rel="noopener">Configure the development environment for agents on GitHub Actions</a> - GitHub Docs, 2026. <span class="stamp">A single copilot-setup-steps job; it must be on the default branch; timeout up to 59 minutes.</span></li><li id="src-H7"><span class="sid">H7</span> <a href="https://docs.github.com/copilot/how-tos/use-copilot-agents/cloud-agent/configuring-agent-settings" rel="noopener">Configuring settings for Copilot cloud agent</a> - GitHub Docs, 2026. <span class="stamp">Validation tools on by default; Approve and run workflows; the Require approval for workflow runs setting.</span></li><li id="src-H12"><span class="sid">H12</span> <a href="https://learn.microsoft.com/azure/azure-resource-manager/bicep/deploy-what-if" rel="noopener">Bicep what-if: preview changes before deployment</a> - Microsoft Learn, 2026. <span class="stamp">az deployment group what-if; --confirm-with-what-if; what-if needs Azure CLI 2.14 or later.</span></li></ul><h3>Agentic SDLC, SDD and BDD</h3><ul class="sources"><li id="src-G5"><span class="sid">G5</span> <a href="https://blog.github.com/changelog/2026-04-01-research-plan-and-code-with-copilot-cloud-agent/" rel="noopener">Research, plan, and code with Copilot cloud agent</a> - GitHub Changelog, April 2026. <span class="stamp">Copilot cloud agent (formerly coding agent) beyond pull requests.</span></li><li id="src-G6"><span class="sid">G6</span> <a href="https://docs.github.com/en/copilot/get-started/whats-changing-with-copilot-in-the-cloud" rel="noopener">What's changing with Copilot in the cloud</a> - GitHub Docs 2026. <span class="stamp">Issue assignment and @copilot in PRs run sessions on GitHub Actions.</span></li><li id="src-G7"><span class="sid">G7</span> <a href="https://docs.github.com/en/copilot/concepts/copilot-surfaces/copilot-on-github" rel="noopener">Copilot on GitHub (cloud agent limits)</a> - GitHub Docs 2026. <span class="stamp">59-minute limit on Actions; one branch and one PR per task.</span></li><li id="src-G8"><span class="sid">G8</span> <a href="https://docs.github.com/en/copilot/concepts/security-governance-and-network-settings/risks-and-mitigations" rel="noopener">Risks and mitigations for Copilot cloud agent</a> - GitHub Docs 2026. <span class="stamp">copilot/ branches only; cannot approve or merge; workflows need approval.</span></li><li id="src-G9"><span class="sid">G9</span> <a href="https://docs.github.com/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot" rel="noopener">Adding repository custom instructions</a> - GitHub Docs. <span class="stamp">copilot-instructions.md, *.instructions.md with applyTo, AGENTS.md.</span></li><li id="src-G10"><span class="sid">G10</span> <a href="https://docs.github.com/en/copilot/reference/custom-agents-configuration" rel="noopener">Custom agents configuration</a> - GitHub Docs. <span class="stamp">Frontmatter: name, description (required), tools, model, mcp-servers.</span></li><li id="src-G11"><span class="sid">G11</span> <a href="https://docs.github.com/en/copilot/how-tos/copilot-on-github/set-up-copilot/configure-code-review" rel="noopener">Configure Copilot code review</a> - GitHub Docs 2026. <span class="stamp">Ruleset 'Automatically request Copilot code review'; effort levels.</span></li><li id="src-G13"><span class="sid">G13</span> <a href="https://github.blog/changelog/2026-10-28-github-agentic-workflows-generally-available/" rel="noopener">GitHub Agentic Workflows generally available</a> - GitHub Changelog, Oct 2026. <span class="stamp">GA on 28 Oct 2026; Copilot engine needs a Copilot licence.</span></li><li id="src-G14"><span class="sid">G14</span> <a href="https://github.github.com/gh-aw/reference/frontmatter/" rel="noopener">gh-aw: frontmatter reference</a> - GitHub Next. <span class="stamp">on, permissions, engine, tools, network, safe-outputs, timeout-minutes.</span></li><li id="src-G15"><span class="sid">G15</span> <a href="https://github.github.com/gh-aw/reference/safe-outputs/" rel="noopener">gh-aw: safe outputs</a> - GitHub Next. <span class="stamp">Agent requests actions; separate permission-controlled jobs execute them.</span></li><li id="src-G16"><span class="sid">G16</span> <a href="https://github.github.com/gh-aw/introduction/architecture/" rel="noopener">gh-aw: security architecture</a> - GitHub Next. <span class="stamp">Sandboxed read-only agent, firewall, threat detection, SHA-pinned actions.</span></li><li id="src-G18"><span class="sid">G18</span> <a href="https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments" rel="noopener">Deployments and environments</a> - GitHub Docs. <span class="stamp">Required reviewers, wait timer, deployment branches.</span></li><li id="src-G20"><span class="sid">G20</span> <a href="https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets" rel="noopener">Available rules for rulesets</a> - GitHub Docs. <span class="stamp">Required status checks, reviews, code scanning results.</span></li><li id="src-G22"><span class="sid">G22</span> <a href="https://cucumber.io/docs/bdd/" rel="noopener">Behaviour-Driven Development</a> - Cucumber docs. <span class="stamp">Discovery, Formulation, Automation.</span></li><li id="src-G23"><span class="sid">G23</span> <a href="https://cucumber.io/docs/gherkin/reference/" rel="noopener">Gherkin reference</a> - Cucumber docs. <span class="stamp">Feature, Rule, Background, Scenario Outline, Examples; 3-5 steps per example.</span></li><li id="src-G28"><span class="sid">G28</span> <a href="https://agents.md/" rel="noopener">AGENTS.md</a> - agents.md. <span class="stamp">Open format, stewarded by the Agentic AI Foundation.</span></li></ul><h3>Azure (Microsoft Learn)</h3><ul class="sources"><li id="src-Z27"><span class="sid">Z27</span> <a href="https://learn.microsoft.com/azure/sre-agent/overview" rel="noopener">Azure SRE Agent overview</a> - Microsoft Learn. <span class="stamp">Investigates incidents across Azure Monitor with GitHub context.</span></li><li id="src-Z28"><span class="sid">Z28</span> <a href="https://learn.microsoft.com/azure/developer/github/connect-from-azure-openid-connect" rel="noopener">Use GitHub Actions to connect to Azure (OpenID Connect)</a> - Microsoft Learn. <span class="stamp">azure/login with client-id, tenant-id, subscription-id.</span></li><li id="src-Z29"><span class="sid">Z29</span> <a href="https://learn.microsoft.com/entra/workload-id/workload-identity-federation-create-trust" rel="noopener">Workload identity federation: create a trust</a> - Microsoft Learn. <span class="stamp">Subjects for environment, branch, pull request; up to 20 credentials.</span></li></ul>
+</div></section>
+
+</main>
+<footer class="part" style="padding-top:28px;padding-bottom:40px;border-top:1px solid var(--line)"><div class="wrap">
+ <p>Contoso Focus Quest is a fictional demo built to teach an agentic SDLC. Raka, Sari and their family are invented.</p>
+ <p>App scenario built on 20 December 2026 from <a href="https://github.com/ibranibeny/contoso-focus-quest">ibranibeny/contoso-focus-quest</a> and <a href="https://github.com/ibranibeny/contoso-focus-quest/pull/2">draft pull request #2</a>. Companions: <a href="index.html">the L400 guide</a> and <a href="hands-on.html">the hands-on labs</a>.</p>
+</div></footer>
+
+</body>
+</html>
