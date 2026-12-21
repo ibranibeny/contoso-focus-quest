@@ -1,5 +1,5 @@
 // Focus Quest L400 guide: players, live CI status, small helpers.
-import { DIAGRAMS, LOOP } from './diagrams.js?v=20261220b';
+import { DIAGRAMS, LOOP } from './diagrams.js?v=20261220d';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const $ = (s, r = document) => r.querySelector(s);
@@ -43,8 +43,9 @@ function initToc() {
 }
 
 // ---------- copy buttons ----------
-function initCopy() {
-  for (const head of $$('.codehead')) {
+function initCopy(root = document) {
+  for (const head of $$('.codehead', root)) {
+    if ($('.copy', head)) continue;
     const pre = head.nextElementSibling;
     const btn = html('button', { class: 'copy', type: 'button', 'aria-label': `Copy ${head.dataset.file ?? 'code'}` }, 'Copy');
     btn.addEventListener('click', async () => {
@@ -53,6 +54,44 @@ function initCopy() {
     });
     head.append(btn);
   }
+}
+
+// ---------- detail pop-ups: <template data-detail="key other-key">, opened by a diagram box or a [data-open-detail] button ----------
+let detailDlg = null;
+let detailReturn = null;
+const detailFor = (key) => document.querySelector(`template[data-detail~="${CSS.escape(key)}"]`);
+function openDetail(key, from) {
+  const tpl = detailFor(key);
+  if (!tpl) return false;
+  if (!detailDlg) {
+    detailDlg = html('dialog', { class: 'detail', 'aria-labelledby': 'detailTitle' });
+    detailDlg.addEventListener('click', (e) => { if (e.target === detailDlg) detailDlg.close(); });
+    detailDlg.addEventListener('close', () => { const r = detailReturn; detailReturn = null; if (r?.isConnected) r.focus({ preventScroll: true }); });
+    document.body.append(detailDlg);
+  }
+  if (!detailDlg.open) detailReturn = from ?? document.activeElement;
+  const body = html('div', { class: 'detail-body' });
+  body.append(tpl.content.cloneNode(true));
+  // Pictures are referenced, not copied: reuse the page's own screenshot (a file, or a data URI in the single file).
+  for (const im of $$('img[data-shot-ref]', body)) {
+    const src = $(`img[data-shot="${CSS.escape(im.dataset.shotRef)}"]`);
+    if (src) im.src = src.getAttribute('src');
+  }
+  const title = $('h3', body);
+  if (title) title.id = 'detailTitle';
+  const close = html('button', { class: 'btn small detail-close', type: 'button', onclick: () => detailDlg.close() }, '✕ Close');
+  detailDlg.replaceChildren(close, body);
+  initCopy(detailDlg);
+  if (!detailDlg.open) detailDlg.showModal();
+  detailDlg.scrollTop = 0;
+  close.focus({ preventScroll: true });
+  return true;
+}
+function initDetails() {
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-open-detail]');
+    if (b && openDetail(b.dataset.openDetail, b)) e.preventDefault();
+  });
 }
 
 // ---------- geometry ----------
@@ -77,7 +116,11 @@ function edgePath(e, nodes) {
 // ---------- generic flow player ----------
 function flowPlayer(root, d) {
   const nodes = Object.fromEntries(d.nodes.map((n) => [n.id, n]));
-  const svg = el('svg', { viewBox: `0 0 ${d.w} ${d.h}`, role: 'img', 'aria-labelledby': `${d.id}-title` },
+  // Boxes with a matching <template data-detail="diagram:node"> open a pop-up; the drawing is then a group of buttons.
+  const dkey = root.dataset.diagram;
+  const hasDetail = (id) => Boolean(dkey && detailFor(`${dkey}:${id}`));
+  const interactive = d.nodes.some((n) => hasDetail(n.id));
+  const svg = el('svg', { viewBox: `0 0 ${d.w} ${d.h}`, role: interactive ? 'group' : 'img', 'aria-labelledby': `${d.id}-title` },
     el('title', { id: `${d.id}-title` }, d.title));
   const defs = el('defs');
   for (const [k, c] of [['n', '#b7c0d6'], ['on', '#0078d4'], ['agent', '#7a3fd1'], ['human', '#c2570c'], ['signal', '#0a7d55'], ['bad', '#b42318']]) {
@@ -101,7 +144,14 @@ function flowPlayer(root, d) {
     svg.append(g);
   }
   // Lane names go above the arrows, with a halo in the lane colour, so a crossing arrow never hides them.
-  for (const z of d.zones ?? []) svg.append(el('g', { class: `zone-label ${z.cls ?? ''}` }, el('text', { x: z.x + 12, y: z.y + 20 }, z.label)));
+  // A lane with `side` (its width) names itself in a column on the left, on up to two lines.
+  for (const z of d.zones ?? []) {
+    const lines = String(z.label).split('\n');
+    const x = z.x + (z.side ? 14 : 12);
+    const t = el('text', { x, y: z.side ? z.y + z.h / 2 - (lines.length - 1) * 7 + 4 : z.y + 20 });
+    lines.forEach((line, k) => t.append(el('tspan', { x, dy: k ? 14 : null, class: k ? 'zl2' : 'zl1' }, line)));
+    svg.append(el('g', { class: `zone-label ${z.cls ?? ''}${z.side ? ' side' : ''}`, 'data-side': z.side || null }, t));
+  }
   const nodeEls = {};
   for (const n of d.nodes) {
     const w = n.w ?? 132; const h = n.h ?? 62;
@@ -116,6 +166,7 @@ function flowPlayer(root, d) {
     let y = h / 2 - total / 2 + 12;
     for (const line of lines) { g.append(el('text', { class: 'l', x: tx, y }, line)); y += 15; }
     for (const line of sub) { g.append(el('text', { class: 's', x: tx, y: y - 1 }, line)); y += 13; }
+    if (hasDetail(n.id)) g.append(el('g', { class: 'more', transform: `translate(${w - 4},${h - 2})`, 'aria-hidden': 'true' }, el('circle', { r: 6.5 }), el('path', { d: 'M-3 0 H3 M0 -3 V3' })));
     nodeEls[n.id] = g;
     svg.append(g);
   }
@@ -143,6 +194,16 @@ function flowPlayer(root, d) {
     }
   }
 
+  for (const g of svg.querySelectorAll('.zone-label[data-side]')) {
+    const room = Number(g.dataset.side);
+    for (const t of g.querySelectorAll('tspan')) {
+      const len = t.getComputedTextLength();
+      if (!(len > room)) continue;
+      const size = parseFloat(getComputedStyle(t).fontSize);
+      t.style.fontSize = `${(size * Math.max(0.85, room / len)).toFixed(2)}px`;
+      if (t.getComputedTextLength() > room) { t.setAttribute('textLength', String(room)); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+    }
+  }
   for (const e of d.edges) {
     if (!e.label || e.lp) continue;
     const p = edgeEls[e.id].querySelector('path');
@@ -222,9 +283,11 @@ function flowPlayer(root, d) {
     animatePackets();
     stepBtns.forEach((b, j) => (j === k ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')));
     const dl = s.dl ? html('dl', {}, ...s.dl.flatMap(([a, b]) => [html('dt', {}, a), html('dd', { html: b })])) : null;
+    const tpl = s.p && hasDetail(s.p) ? detailFor(`${dkey}:${s.p}`) : null;
+    const more = tpl ? html('button', { class: 'btn small more-btn', type: 'button', 'aria-haspopup': 'dialog', onclick: (ev) => { own(); stop(); openDetail(`${dkey}:${s.p}`, ev.currentTarget); } }, `More about ${tpl.dataset.label ?? 'this stage'} ▸`) : null;
     side.replaceChildren(...[
       html('p', { class: 'step-no' }, `Step ${k + 1} of ${d.steps.length}`, s.g ? ' · ' : '', s.g ? html('span', { class: `pill ${s.g}` }, { ok: 'Verified in CI', doc: 'Documented', poc: 'PoC', design: 'Guide design', blueprint: 'Blueprint', human: 'Human gate', person: 'You', no: 'Failure path', agent: 'Agent', platform: 'Platform', signal: 'Signal' }[s.g] ?? s.g) : null),
-      html('h5', {}, s.t), html('div', { class: 'x', html: s.x }), dl, controls].filter(Boolean));
+      html('h5', {}, s.t), html('div', { class: 'x', html: s.x }), dl, more, controls].filter(Boolean));
   }
   function play(loop = false) {
     looping = loop;
@@ -238,6 +301,16 @@ function flowPlayer(root, d) {
     }, d.speed ?? 5200);
   }
   function stop() { clearInterval(timer); timer = null; playBtn.textContent = '▶ Play'; }
+  for (const n of d.nodes) {
+    if (!hasDetail(n.id)) continue;
+    const g = nodeEls[n.id];
+    const name = [n.label, n.sub].filter(Boolean).map((x) => String(x).replace(/\n/g, ' ')).join(', ');
+    g.classList.add('clickable');
+    for (const [a, v] of [['tabindex', '0'], ['role', 'button'], ['aria-haspopup', 'dialog'], ['aria-label', `${name}: details`]]) g.setAttribute(a, v);
+    const open = () => { own(); stop(); openDetail(`${dkey}:${n.id}`, g); };
+    g.addEventListener('click', open);
+    g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+  }
   reset();
   if (root.dataset.autoplay !== undefined) {
     // Reserve the tallest step's height so the page below does not move while it plays.
@@ -440,6 +513,181 @@ async function initLive() {
   } catch { /* keep the snapshot table */ }
 }
 
+// ---------- demo film: scenes rendered as a pure function of time, so it plays, scrubs and records frame by frame ----------
+const clamp01 = (x) => Math.min(1, Math.max(0, x));
+const easeOut = (p) => 1 - (1 - p) ** 3;
+const easeInOut = (p) => (p < 0.5 ? 4 * p ** 3 : 1 - ((-2 * p + 2) ** 3) / 2);
+const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+function filmPlayer(root) {
+  const W = 1280; const H = 720;
+  const screen = $('.film-screen', root);
+  const stage = $('.film-stage', root);
+  const duration = Number(root.dataset.duration);
+  const poster = Number(root.dataset.poster ?? 0);
+  // Pictures are referenced, not copied: reuse the page's own screenshots.
+  for (const im of $$('img[data-shot-ref]', stage)) {
+    const src = $(`img[data-shot="${CSS.escape(im.dataset.shotRef)}"]`);
+    if (src) im.src = src.getAttribute('src');
+  }
+  const scenes = $$('.fs', stage).map((el) => ({
+    el,
+    at: Number(el.dataset.at),
+    dur: Number(el.dataset.dur),
+    stage: Number(el.dataset.stage || 0),
+    ch: el.dataset.ch,
+    caps: JSON.parse(el.dataset.caps || '[]'),
+    cursor: JSON.parse(el.dataset.cursor || '[]').map((k) => (typeof k[1] === 'number'
+      ? { t: k[0], x: k[1], y: k[2], click: k[3] === 'click' } : { t: k[0], key: k[1], click: k[2] === 'click' })),
+    items: $$('[data-in]', el).map((x) => {
+      const it = { el: x, t: Number(x.dataset.in), fx: x.dataset.fx || 'up', d: Number(x.dataset.d || 0.45), out: x.dataset.out == null ? null : Number(x.dataset.out) };
+      if (it.fx === 'type') it.text = x.textContent;
+      if (it.fx === 'lines') it.lines = $$(':scope > .ln', x);
+      if (it.fx === 'count') it.to = Number(x.dataset.to || 0);
+      if (it.fx === 'bar') it.w = Number(x.dataset.w || 100);
+      return it;
+    }),
+  }));
+  const last = scenes[scenes.length - 1];
+  const cap = $('.f-cap', stage); const band = $('.f-capband', stage); const subs = $('.film-subs', root);
+  const dots = $$('.f-dot', stage);
+  const cur = $('.f-cursor', stage); const ripple = $('.f-ripple', stage);
+  const big = $('.film-big', root); const playBtn = $('.film-play', root); const time = $('.film-time', root);
+  const seek = $('.film-seek', root); const fill = $('.film-fill', root);
+  const ccBtn = $('.film-cc', root); const fsBtn = $('.film-fs', root); const chaps = $$('.f-chap', root);
+  let t = 0; let playing = false; let started = false; let prev = 0; let raf = 0; let active = null; let captionsOn = true;
+
+  const sceneAt = (x) => scenes.find((s) => x >= s.at && x < s.at + s.dur) ?? last;
+  // A cursor target is named by data-ck; its centre is measured on the stage, so layout and fonts may change freely.
+  function point(s, key) {
+    const target = $(`[data-ck="${key}"]`, s.el);
+    if (!target) return null;
+    const r = target.getBoundingClientRect(); const sr = stage.getBoundingClientRect(); const k = sr.width / W;
+    return [(r.left + r.width / 2 - sr.left) / k, (r.top + r.height / 2 - sr.top) / k];
+  }
+  function render(x, isPoster = false) {
+    const s = sceneAt(x);
+    const local = x - s.at;
+    const still = reduce();
+    root.classList.toggle('still', still);
+    if (active !== s) { for (const o of scenes) o.el.classList.toggle('on', o === s); active = s; }
+    const fadeIn = s === scenes[0] && isPoster ? 1 : clamp01(local / 0.35);
+    const fadeOut = s === last ? 1 : clamp01((s.dur - local) / 0.35);
+    const sceneOp = Math.min(fadeIn, fadeOut);
+    s.el.style.opacity = String(sceneOp);
+    for (const it of s.items) {
+      const e = local - it.t;
+      const p = clamp01(e / it.d);
+      const gone = it.out == null ? 0 : clamp01((local - it.out) / 0.3);
+      switch (it.fx) {
+        case 'tick': case 'hl': it.el.classList.toggle('is-on', e >= 0 && gone < 1); break;
+        case 'type': {
+          const n = Math.round(it.text.length * p);
+          if (it.el.textContent.length !== n) it.el.textContent = it.text.slice(0, n);
+          it.el.classList.toggle('typing', e >= 0 && p < 1);
+          break;
+        }
+        case 'lines': it.lines.forEach((ln, k) => { ln.style.opacity = String(clamp01((e - k * it.d) / 0.25)); }); break;
+        case 'count': it.el.textContent = String(Math.round(it.to * easeOut(p))); break;
+        case 'bar': it.el.style.width = `${(it.w * easeOut(p)).toFixed(2)}%`; break;
+        default: {
+          const q = still ? (e >= 0 ? 1 : 0) : easeOut(clamp01(e / 0.5));
+          it.el.style.opacity = String(Math.max(0, q - gone));
+          it.el.style.setProperty('--p', q.toFixed(4));
+        }
+      }
+    }
+    // Captions: the scene's line for this moment, faded at both ends.
+    const c = isPoster || !captionsOn ? null : s.caps.find(([a, b]) => local >= a && local < b);
+    const txt = c ? c[2] : '';
+    if (cap.textContent !== txt) cap.textContent = txt;
+    if (subs && subs.textContent !== txt) subs.textContent = txt;
+    band.style.opacity = c ? String(Math.min(sceneOp, clamp01(Math.min((local - c[0]) / 0.2, (c[1] - local) / 0.2)))) : '0';
+    dots.forEach((dot, k) => {
+      const n = k + 1;
+      dot.classList.toggle('is-cur', n === s.stage);
+      dot.classList.toggle('is-done', s.stage ? n < s.stage : s === last);
+    });
+    // Cursor: glides between named targets with ease-in-out, and ripples on a click.
+    const ks = s.cursor;
+    if (!ks.length || still || isPoster) { cur.style.opacity = '0'; ripple.style.opacity = '0'; return; }
+    const pts = ks.map((k) => { if (!k.key) return k; const q = point(s, k.key); return q ? { ...k, x: q[0], y: q[1] } : { ...k, x: W / 2, y: H / 2 }; });
+    let px; let py;
+    if (local <= pts[0].t) ({ x: px, y: py } = pts[0]);
+    else if (local >= pts[pts.length - 1].t) ({ x: px, y: py } = pts[pts.length - 1]);
+    else {
+      const j = pts.findIndex((q) => q.t > local); const a = pts[j - 1]; const b = pts[j];
+      const q = easeInOut((local - a.t) / (b.t - a.t));
+      px = a.x + (b.x - a.x) * q; py = a.y + (b.y - a.y) * q;
+    }
+    cur.style.opacity = String(Math.min(sceneOp, clamp01((local - pts[0].t + 0.3) / 0.3)));
+    cur.style.transform = `translate(${px.toFixed(1)}px, ${py.toFixed(1)}px)`;
+    const clk = pts.find((q) => q.click && local >= q.t && local < q.t + 0.6);
+    if (clk) { const q = (local - clk.t) / 0.6; ripple.style.opacity = String(1 - q); ripple.style.transform = `scale(${(0.4 + q * 1.3).toFixed(3)})`; } else ripple.style.opacity = '0';
+  }
+  function ui() {
+    time.textContent = `${mmss(t)} / ${mmss(duration)}`;
+    seek.value = String(t);
+    const s = sceneAt(t);
+    seek.setAttribute('aria-valuetext', `${mmss(t)} of ${mmss(duration)}: ${s.ch}`);
+    fill.style.width = `${((100 * t) / duration).toFixed(3)}%`;
+    playBtn.textContent = playing ? '❚❚' : '▶';
+    playBtn.setAttribute('aria-label', playing ? 'Pause the film' : 'Play the film');
+    root.classList.toggle('playing', playing);
+    root.classList.toggle('started', started);
+    for (const b of chaps) if (Number(b.dataset.t) === s.at) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+  }
+  function show() { render(started ? t : poster, !started); ui(); }
+  function frame(now) {
+    if (!playing) return;
+    t = Math.min(duration, t + (now - prev) / 1000); prev = now;
+    render(t); ui();
+    if (t >= duration) { pause(); root.classList.add('ended'); return; }
+    raf = requestAnimationFrame(frame);
+  }
+  function play() {
+    if (playing) return;
+    if (t >= duration) t = 0;
+    started = true; playing = true; root.classList.remove('ended');
+    prev = performance.now(); raf = requestAnimationFrame(frame); ui();
+  }
+  function pause() { playing = false; cancelAnimationFrame(raf); ui(); }
+  function jump(x) { started = true; root.classList.remove('ended'); t = Math.min(duration, Math.max(0, x)); show(); }
+  big.addEventListener('click', () => { play(); playBtn.focus({ preventScroll: true }); });
+  playBtn.addEventListener('click', () => (playing ? pause() : play()));
+  seek.addEventListener('input', () => jump(Number(seek.value)));
+  for (const b of chaps) b.addEventListener('click', () => { jump(Number(b.dataset.t)); play(); });
+  ccBtn.addEventListener('click', () => { captionsOn = !captionsOn; ccBtn.setAttribute('aria-pressed', String(captionsOn)); show(); });
+  fsBtn.addEventListener('click', () => { if (document.fullscreenElement) document.exitFullscreen(); else screen.requestFullscreen?.(); });
+  root.addEventListener('keydown', (e) => {
+    if (e.target === seek || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === 'k' || (e.key === ' ' && e.target.tagName !== 'BUTTON')) { e.preventDefault(); if (playing) pause(); else play(); }
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); jump(t + (e.key === 'ArrowLeft' ? -5 : 5)); }
+    else if (e.key === 'f') fsBtn.click();
+  });
+  function fit() {
+    const w = screen.clientWidth; const h = screen.clientHeight;
+    const k = Math.min(w / W, h / H);
+    root.classList.toggle('small', k < 0.6 && !document.fullscreenElement);
+    stage.style.transform = `translate(${((w - W * k) / 2).toFixed(2)}px, ${((h - H * k) / 2).toFixed(2)}px) scale(${k.toFixed(5)})`;
+  }
+  new ResizeObserver(() => { fit(); show(); }).observe(screen);
+  new IntersectionObserver((en) => { if (!en[en.length - 1].isIntersecting && playing) pause(); }, { threshold: 0.1 }).observe(screen);
+  addEventListener('fq-motion', show);
+  const api = {
+    duration,
+    seek(x) { pause(); jump(x); },
+    play,
+    pause,
+    state: () => ({ t, playing, started, chapter: sceneAt(t).ch }),
+    chapters: () => scenes.map((s) => ({ at: s.at, dur: s.dur, ch: s.ch, stage: s.stage })),
+    captions: () => scenes.flatMap((s) => s.caps.map(([a, b, x]) => [+(s.at + a).toFixed(2), +(s.at + b).toFixed(2), x])),
+    record(on) { document.documentElement.classList.toggle('fq-rec', on); fit(); show(); },
+    ready: () => Promise.all($$('img', stage).map((im) => (im.decode ? im.decode().catch(() => null) : null))),
+  };
+  (window.fqFilms ??= []).push(api);
+  fit(); show();
+}
+
 // ---------- motion toggle ----------
 function initStill() {
   const b = $('#stillToggle');
@@ -449,11 +697,23 @@ function initStill() {
   b.addEventListener('click', () => { const on = !document.body.classList.contains('still'); apply(on); localStorage.setItem('fq-guide-still', on ? '1' : '0'); dispatchEvent(new Event('fq-motion')); });
 }
 
+// The hosted one-prompt page keeps its pop-up content in a separate file (a GitHub commit has a size limit).
+// Load it before the players start, so every box knows it has a pop-up; without it the page still works.
+const detailsSrc = $('[data-details-src]');
+if (detailsSrc) {
+  try {
+    const r = await fetch(detailsSrc.dataset.detailsSrc);
+    if (r.ok) detailsSrc.insertAdjacentHTML('afterend', await r.text());
+  } catch { /* no pop-ups, nothing else changes */ }
+}
+
 initToc();
 initCopy();
+initDetails();
 initStill();
 loopPlayer($('#loop'));
 for (const box of $$('[data-diagram]')) if (DIAGRAMS[box.dataset.diagram]) flowPlayer(box, DIAGRAMS[box.dataset.diagram]);
+for (const film of $$('[data-film]')) filmPlayer(film);
 initExampleMap();
 initFilters();
 initLightbox();
