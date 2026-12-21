@@ -1,0 +1,323 @@
+<?xml version="1.0"?>
+<testsuite name="Cucumber" time="99.758" tests="51" skipped="0" failures="0" errors="0" timestamp="2026-12-21T01:09:27.603Z">
+  <testcase classname="Am I on task?" name="A check-in appears during a focus step" time="5.195">
+    <system-out><![CDATA[Given Raka has the starter quests...........................................passed
+And Raka has 12 stars.......................................................passed
+And a grown-up has set check-ins to every 5 minutes.........................passed
+And Raka is on the "Do 5 maths problems" step of the "Homework quest".......passed
+When Raka starts the timer..................................................passed
+And 5 minutes pass..........................................................passed
+Then Raka is asked "Quick check: am I on task?".............................passed]]></system-out>
+  </testcase>
+  <testcase classname="Am I on task?" name="Every answer is counted and none costs stars - #1.1" time="5.276">
+    <system-out><![CDATA[Given Raka has the starter quests...........................................passed
+And Raka has 12 stars.......................................................passed
+And a grown-up has set check-ins to every 5 minutes.........................passed
+And Raka is on the "Do 5 maths problems" step of the "Homework quest".......passed
+When Raka starts the timer..................................................passed
+And 5 minutes pass..........................................................passed
+And Raka answers "Yes, I'm working".........................................passed
+Then Raka's star balance is 12..............................................passed
+And the grown-up dashboard counts 1 "On task" check-in......................passed]]></system-out>
+  </testcase>
+  <testcase classname="Am I on task?" name="Every answer is counted and none costs stars - #1.2" time="5.271">
+    <system-out><![CDATA[Given Raka has the starter quests...........................................passed
+And Raka has 12 stars.......................................................passed
+And a grown-up has set check-ins to every 5 minutes.........................passed
+And Raka is on the "Do 5 maths problems" step of the "Homework quest".......passed
+When Raka starts the timer..................................................passed
+And 5 minutes pass..........................................................passed
+And Raka answers "I got distracted".........................................passed
+Then Raka's star balance is 12..............................................passed
+And the grown-up dashboard counts 1 "Distracted" check-in...................passed]]></system-out>
+  </testcase>
+  <testcase classname="Am I on task?" name="Every answer is counted and none costs stars - #1.3" time="5.547">
+    <system-out><![CDATA[Given Raka has the starter quests...........................................passed
+And Raka has 12 stars.......................................................passed
+And a grown-up has set check-ins to every 5 minutes.........................passed
+And Raka is on the "Do 5 maths problems" step of the "Homework quest".......passed
+When Raka starts the timer..................................................passed
+And 5 minutes pass..........................................................passed
+And Raka answers "I need help"..............................................passed
+Then Raka's star balance is 12..............................................passed
+And the grown-up dashboard counts 1 "Asked for help" check-in...............passed]]></system-out>
+  </testcase>
+  <testcase classname="Brain breaks" name="A movement break is offered after 10 minutes of focus" time="10.19">
+    <system-out><![CDATA[Given Raka has the starter quests...........................................passed
+And a grown-up has set brain breaks after 10 minutes and check-ins off......passed
+And Raka is on the "Do 5 maths problems" step of the "Homework quest".......passed
+When Raka starts the timer..................................................passed
+And 10 minutes pass.........................................................passed
+Then Raka is offered a brain break..........................................passed]]></system-out>
+  </testcase>
+  <testcase classname="Brain breaks" name="The break shows a move and a one-minute timer, then returns to the same step" time="10.573">
+    <system-out><![CDATA[Given Raka has the starter quests...........................................passed
+And a grown-up has set brain breaks after 10 minutes and check-ins off......passed
+And Raka is on the "Do 5 maths problems" step of the "Homework quest".......passed
+When Raka starts the timer..................................................passed
+And 10 minutes pass.........................................................passed
+And Raka starts the brain break.............................................passed
+Then Raka sees a movement to do with a one-minute timer.....................passed
+When Raka says "I'm back!"..................................................passed
+Then Raka sees "Do 5 maths problems" as the step to do now..................passed]]></system-out>
+  </testcase>
+  <testcase classname="Brain breaks" name="Raka can take a break at any time" time="0.166">
+    <system-out><![CDATA[Given Raka has the starter quests...........................................passed
+And a grown-up has set brain breaks after 10 minutes and check-ins off......passed
+And Raka is on the "Do 5 maths problems" step of the "Homework quest".......passed
+When Raka asks for a move break.............................................passed
+Then Raka sees a movement to do with a one-minute timer.....................passed]]></system-out>
+  </testcase>
+  <testcase classname="Calm and accessible screens" name="Calm mode turns movement off" time="0.117">
+    <system-out><![CDATA[Given Raka has the starter quests...........................................passed
+And a grown-up has turned on calm mode......................................passed
+When Raka opens the "Homework quest"........................................passed
+Then nothing on the screen is moving........................................passed]]></system-out>
+  </testcase>
+  <testcase classname="Calm and accessible screens" name="Sounds start switched off" time="0">
+    <system-out><![CDATA[When a new device is set up.................................................passed
+Then sounds are off.........................................................passed]]></system-out>
+  </testcase>
+  <testcase classname="Calm and accessible screens" name="Main screens have no serious accessibility problems - #1.1" time="0.532">
+    <system-out><![CDATA[Given Raka has the starter quests...........................................passed
+When an accessibility check runs on the welcome screen......................passed
+Then it finds no serious or critical problems...............................passed]]></system-out>
+  </testcase>
+  <testcase classname="Calm and accessible screens" name="Main screens have no serious accessibility problems - #1.2" time="0.566">
+    <system-out><![CDATA[Given Raka has the starter quests...........................................passed
+When an accessibility check runs on the home screen.........................passed
+Then it finds no serious or critical problems...............................passed]]></system-out>
+  </testcase>
+  <testcase classname="Calm and accessible screens" name="Main screens have no serious accessibility problems - #1.3" time="0.562">
+    <system-out><![CDATA[Given Raka has the starter quests...........................................passed
+When an accessibility check runs on the quest screen........................passed
+Then it finds no serious or critical problems...............................passed]]></system-out>
+  </testcase>
+  <testcase classname="Calm and accessible screens" name="Main screens have no serious accessibility problems - #1.4" time="0.55">
+    <system-out><![CDATA[Given Raka has the starter quests...........................................passed
+When an accessibility check runs on the rewards screen......................passed
+Then it finds no serious or critical problems...............................passed]]></system-out>
+  </testcase>
+  <testcase classname="Calm and accessible screens" name="Main screens have no serious accessibility problems - #1.5" time="0.535">
+    <system-out><![CDATA[Given Raka has the starter quests...........................................passed
+When an accessibility check runs on the calm screen.........................passed
+Then it finds no serious or critical problems...............................passed]]></system-out>
+  </testcase>
+  <testcase classname="Calm and accessible screens" name="Main screens have no serious accessibility problems - #1.6" time="0.619">
+    <system-out><![CDATA[Given Raka has the starter quests...........................................passed
+When an accessibility check runs on the dashboard screen....................passed
+Then it finds no serious or critical problems...............................passed]]></system-out>
+  </testcase>
+  <testcase classname="Calm and accessible screens" name="Main screens have no serious accessibility problems - #1.7" time="0.62">
+    <system-out><![CDATA[Given Raka has the starter quests...........................................passed
+When an accessibility check runs on the report screen.......................passed
+Then it finds no serious or critical problems...............................passed]]></system-out>
+  </testcase>
+  <testcase classname="Grown-up mode" name="Grown-up mode stays locked after a wrong answer" time="0.16">
+    <system-out><![CDATA[Given Raka has the starter quests...........................................passed
+When someone opens grown-up mode and answers the grown-up check wrongly.....passed
+Then grown-up mode is still locked..........................................passed]]></system-out>
+  </testcase>
+  <testcase classname="Grown-up mode" name="The dashboard shows today's progress" time="0.179">
+    <system-out><![CDATA[Given Raka has the starter quests...........................................passed
+And Raka finished the "Morning quest" today.................................passed
+When a grown-up opens grown-up mode.........................................passed
+Then the dashboard shows "5/5" for the "Morning quest"......................passed
+And the dashboard shows 5 stars today.......................................passed]]></system-out>
+  </testcase>
+  <testcase classname="Grown-up mode" name="A grown-up adds a step to a quest" time="0.27">
+    <system-out><![CDATA[Given Raka has the starter quests...........................................passed
+When a grown-up adds the step "Feed the cat" for 3 minutes to the "Morning quest"..passed
+Then the "Morning quest" has 6 steps........................................passed
+And the last step of the "Morning quest" is "Feed the cat"..................passed]]></system-out>
+  </testcase>
+  <testcase classname="Grown-up mode" name="Minutes must be sensible" time="0.215">
+    <system-out><![CDATA[Given Raka has the starter quests...........................................passed
+When a grown-up sets the first step of the "Morning quest" to 90 minutes....passed
+Then the editor explains "Minutes must be a whole number from 1 to 60.".....passed
+And the "Morning quest" still starts with a 3 minute step...................passed]]></system-out>
+  </testcase>
+  <testcase classname="Honest claims" name="No text claims to diagnose, treat or cure ADHD" time="0.002">
+    <system-out><![CDATA[When every text the app can show is checked in every language...............passed
+Then none of it claims to diagnose, treat or cure ADHD......................passed]]></system-out>
+  </testcase>
+  <testcase classname="Honest claims" name="Grown-ups see the disclaimer" time="0.238">
+    <system-out><![CDATA[Given Raka has the starter quests...........................................passed
+When a grown-up opens "Privacy & data"......................................passed
+Then the grown-up sees that Focus Quest does not diagnose or treat ADHD.....passed]]></system-out>
+  </testcase>
+  <testcase classname="English and Bahasa Indonesia" name="A grown-up switches the app to Bahasa Indonesia" time="0.11">
+    <system-out><![CDATA[Given Raka has the starter quests...........................................passed
+And a grown-up has set the language to Bahasa Indonesia.....................passed
+When Raka opens the app.....................................................passed
+Then Raka sees the heading "Halo Raka! Pilih misi.".........................passed
+And the page language is "id"...............................................passed]]></system-out>
+  </testcase>
+  <testcase classname="English and Bahasa Indonesia" name="Every English text has an Indonesian translation" time="0.001">
+    <system-out><![CDATA[When the translations are compared..........................................passed
+Then every English text also exists in Bahasa Indonesia.....................passed]]></system-out>
+  </testcase>
+  <testcase classname="One step at a time" name="Only the current step and the next step are shown" time="0.109">
+    <system-out><![CDATA[Given Raka has the starter quests...........................................passed
+When Raka opens the "Homework quest"........................................passed
+Then Raka sees "Clear your desk" as the step to do now......................passed
+And Raka sees "Do 5 maths problems" as the next step........................passed
+And no later step of the "Homework quest" is shown..........................passed]]></system-out>
+  </testcase>
+  <testcase classname="One step at a time" name="Finishing a step moves the next step into &quot;now&quot;" time="0.227">
+    <system-out><![CDATA[Given Raka has the starter quests...........................................passed
+Given Raka is on the "Clear your desk" step of the "Homework quest".........passed
+When Raka taps Done.........................................................passed
+Then Raka sees "Do 5 maths problems" as the step to do now..................passed
+And Raka sees "Brain break" as the next step................................passed]]></system-out>
+  </testcase>
+  <testcase classname="One step at a time" name="The last step says it is the last one" time="0.113">
+    <system-out><![CDATA[Given Raka has the starter quests...........................................passed
+Given Raka is on the "Pick a bedtime story" step of the "Bedtime quest".....passed
+When Raka opens the "Bedtime quest".........................................passed
+Then Raka is told this is the last step.....................................passed]]></system-out>
+  </testcase>
+  <testcase classname="Immediate praise, predictable stars and grown-up approved rewards" name="A finished step is praised by name and earns a star at once" time="0.24">
+    <system-out><![CDATA[Given Raka has the starter quests...........................................passed
+And Raka has 0 stars........................................................passed
+And Raka is on the "Clear your desk" step of the "Homework quest"...........passed
+When Raka taps Done.........................................................passed
+Then Raka sees praise that names "Clear your desk" within 1 second..........passed
+And Raka's star balance is 1................................................passed]]></system-out>
+  </testcase>
+  <testcase classname="Immediate praise, predictable stars and grown-up approved rewards" name="Stars follow the fade plan a grown-up chose - #1.1" time="0.001">
+    <system-out><![CDATA[Given a grown-up has set the fade plan to 1 steps per star..................passed
+When the child completes 3 steps............................................passed
+Then the child has earned 3 stars...........................................passed]]></system-out>
+  </testcase>
+  <testcase classname="Immediate praise, predictable stars and grown-up approved rewards" name="Stars follow the fade plan a grown-up chose - #1.2" time="0">
+    <system-out><![CDATA[Given a grown-up has set the fade plan to 2 steps per star..................passed
+When the child completes 3 steps............................................passed
+Then the child has earned 1 stars...........................................passed]]></system-out>
+  </testcase>
+  <testcase classname="Immediate praise, predictable stars and grown-up approved rewards" name="Stars follow the fade plan a grown-up chose - #1.3" time="0.001">
+    <system-out><![CDATA[Given a grown-up has set the fade plan to 2 steps per star..................passed
+When the child completes 4 steps............................................passed
+Then the child has earned 2 stars...........................................passed]]></system-out>
+  </testcase>
+  <testcase classname="Immediate praise, predictable stars and grown-up approved rewards" name="Stars follow the fade plan a grown-up chose - #1.4" time="0">
+    <system-out><![CDATA[Given a grown-up has set the fade plan to 3 steps per star..................passed
+When the child completes 7 steps............................................passed
+Then the child has earned 2 stars...........................................passed]]></system-out>
+  </testcase>
+  <testcase classname="Immediate praise, predictable stars and grown-up approved rewards" name="Rewards never depend on chance" time="0.001">
+    <system-out><![CDATA[When the reward rules are checked for randomness............................passed
+Then no random numbers are used to decide stars or rewards..................passed]]></system-out>
+  </testcase>
+  <testcase classname="Immediate praise, predictable stars and grown-up approved rewards" name="A grown-up approves a swap" time="0.206">
+    <system-out><![CDATA[Given Raka has the starter quests...........................................passed
+And Raka has 12 stars.......................................................passed
+When Raka asks to swap stars for "Choose the dessert".......................passed
+And a grown-up answers the grown-up check correctly.........................passed
+Then Raka's star balance is 2...............................................passed]]></system-out>
+  </testcase>
+  <testcase classname="Immediate praise, predictable stars and grown-up approved rewards" name="Without a grown-up nothing is swapped" time="0.185">
+    <system-out><![CDATA[Given Raka has the starter quests...........................................passed
+And Raka has 12 stars.......................................................passed
+When Raka asks to swap stars for "Choose the dessert".......................passed
+And the grown-up check is cancelled.........................................passed
+Then Raka's star balance is 12..............................................passed]]></system-out>
+  </testcase>
+  <testcase classname="Immediate praise, predictable stars and grown-up approved rewards" name="A reward that costs more than Raka has cannot be swapped yet" time="0.114">
+    <system-out><![CDATA[Given Raka has the starter quests...........................................passed
+And Raka has 12 stars.......................................................passed
+When Raka looks at the reward "Trip to the park"............................passed
+Then the reward says "13 more to go"........................................passed
+And its swap button is disabled.............................................passed]]></system-out>
+  </testcase>
+  <testcase classname="Privacy by design" name="Nothing leaves the device" time="0.706">
+    <system-out><![CDATA[Given Raka has the starter quests...........................................passed
+When Raka finishes the "Morning quest"......................................passed
+Then the app has not contacted any other website............................passed]]></system-out>
+  </testcase>
+  <testcase classname="Privacy by design" name="Only a nickname is kept - #1.1" time="0.001">
+    <system-out><![CDATA[When the nickname "Raka" is saved...........................................passed
+Then the stored nickname is "Raka"..........................................passed]]></system-out>
+  </testcase>
+  <testcase classname="Privacy by design" name="Only a nickname is kept - #1.2" time="0">
+    <system-out><![CDATA[When the nickname "Raka raka@example.com" is saved..........................passed
+Then the stored nickname is "Raka"..........................................passed]]></system-out>
+  </testcase>
+  <testcase classname="Privacy by design" name="Only a nickname is kept - #1.3" time="0">
+    <system-out><![CDATA[When the nickname "Raka 2016" is saved......................................passed
+Then the stored nickname is "Raka"..........................................passed]]></system-out>
+  </testcase>
+  <testcase classname="Privacy by design" name="Only a nickname is kept - #1.4" time="0.001">
+    <system-out><![CDATA[When the nickname "Dewi Ayu Lestari Kusumawati" is saved....................passed
+Then the stored nickname is "Dewi Ayu Lestari Kus"..........................passed]]></system-out>
+  </testcase>
+  <testcase classname="Privacy by design" name="The stored data has no health, contact or location fields" time="0.001">
+    <system-out><![CDATA[When a full day of use is stored............................................passed
+Then the stored data has no diagnosis, medication, contact or location fields..passed]]></system-out>
+  </testcase>
+  <testcase classname="Privacy by design" name="The demo never touches a family's own data" time="0.162">
+    <system-out><![CDATA[Given Raka has the starter quests...........................................passed
+And Raka has 3 stars........................................................passed
+When a visitor opens the sample-data demo on the same device and resets it..passed
+Then Raka's own data is unchanged...........................................passed
+And the demo shows its sample data..........................................passed]]></system-out>
+  </testcase>
+  <testcase classname="Privacy by design" name="A grown-up deletes everything" time="0.257">
+    <system-out><![CDATA[Given Raka has the starter quests...........................................passed
+When a grown-up deletes all data............................................passed
+Then nothing about Raka is stored on the device.............................passed
+And the welcome screen is shown.............................................passed]]></system-out>
+  </testcase>
+  <testcase classname="Daily report card for home and school" name="Goals are marked from today's progress" time="0.188">
+    <system-out><![CDATA[Given Raka has the starter quests...........................................passed
+Given Raka finished the "Morning quest" today...............................passed
+When a grown-up opens the daily report card.................................passed
+Then the goal "Finished the Morning quest" is marked "Yes"..................passed
+And the goal "Finished the Homework quest" is marked "Not yet"..............passed]]></system-out>
+  </testcase>
+  <testcase classname="Daily report card for home and school" name="A card has no more than three goals" time="0.215">
+    <system-out><![CDATA[Given Raka has the starter quests...........................................passed
+When a grown-up opens the daily report card.................................passed
+And the grown-up also ticks "Used a brain break to reset"...................passed
+Then 3 goals are ticked.....................................................passed]]></system-out>
+  </testcase>
+  <testcase classname="Seeing time pass" name="The time picture shrinks as time passes" time="4.157">
+    <system-out><![CDATA[Given Raka has the starter quests...........................................passed
+And Raka is on the "Do 5 maths problems" step of the "Homework quest".......passed
+When Raka starts the timer..................................................passed
+And 4 minutes pass..........................................................passed
+Then the timer says "6 min left"............................................passed
+And the time picture is 60% full............................................passed]]></system-out>
+  </testcase>
+  <testcase classname="Seeing time pass" name="Pausing freezes the time picture" time="5.183">
+    <system-out><![CDATA[Given Raka has the starter quests...........................................passed
+And Raka is on the "Do 5 maths problems" step of the "Homework quest".......passed
+When Raka starts the timer..................................................passed
+And 2 minutes pass..........................................................passed
+And Raka pauses the timer...................................................passed
+And 3 minutes pass..........................................................passed
+Then the timer says "8 min left"............................................passed]]></system-out>
+  </testcase>
+  <testcase classname="Seeing time pass" name="Time is up with a calm message and no alarm" time="10.158">
+    <system-out><![CDATA[Given Raka has the starter quests...........................................passed
+And Raka is on the "Do 5 maths problems" step of the "Homework quest".......passed
+When Raka starts the timer..................................................passed
+And 10 minutes pass.........................................................passed
+Then Raka sees the message "Time's up! Finish up, then tap Done."...........passed
+And no sound has been played................................................passed]]></system-out>
+  </testcase>
+  <testcase classname="Natural stopping points" name="Finishing a quest suggests a break from the screen" time="0.267">
+    <system-out><![CDATA[Given Raka has the starter quests...........................................passed
+And Raka is on the "Pack your school bag" step of the "Morning quest".......passed
+When Raka taps Done.........................................................passed
+Then Raka sees the heading "Quest complete!"................................passed
+And Raka is told this is a great place to stop..............................passed]]></system-out>
+  </testcase>
+  <testcase classname="Natural stopping points" name="The daily screen-time limit ends the session kindly" time="29.475">
+    <system-out><![CDATA[Given Raka has the starter quests...........................................passed
+And a grown-up has set the daily screen time limit to 30 minutes............passed
+When Raka uses the app for 30 minutes.......................................passed
+Then Raka sees the heading "Screen time is over for today"..................passed
+And opening the "Homework quest" shows the stop screen instead..............passed]]></system-out>
+  </testcase>
+</testsuite>

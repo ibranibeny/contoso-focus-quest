@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites>
+	<testcase name="FR-018 every English key exists in Bahasa Indonesia and vice versa" time="0.002102" classname="test" file="/home/runner/work/contoso-focus-quest/contoso-focus-quest/tests/unit/i18n-claims.test.mjs"/>
+	<testcase name="FR-018 placeholders are filled" time="0.000277" classname="test" file="/home/runner/work/contoso-focus-quest/contoso-focus-quest/tests/unit/i18n-claims.test.mjs"/>
+	<testcase name="FR-019 no text claims to diagnose, treat or cure ADHD" time="0.001198" classname="test" file="/home/runner/work/contoso-focus-quest/contoso-focus-quest/tests/unit/i18n-claims.test.mjs"/>
+	<testcase name="FR-019 the guard does catch a claim" time="0.000173" classname="test" file="/home/runner/work/contoso-focus-quest/contoso-focus-quest/tests/unit/i18n-claims.test.mjs"/>
+	<testcase name="FR-014 nickname keeps letters only and at most 20 characters" time="0.002816" classname="test" file="/home/runner/work/contoso-focus-quest/contoso-focus-quest/tests/unit/privacy.test.mjs"/>
+	<testcase name="FR-014 the initial state contains no forbidden fields" time="0.001203" classname="test" file="/home/runner/work/contoso-focus-quest/contoso-focus-quest/tests/unit/privacy.test.mjs"/>
+	<testcase name="FR-015 history older than 30 days is pruned" time="0.000382" classname="test" file="/home/runner/work/contoso-focus-quest/contoso-focus-quest/tests/unit/privacy.test.mjs"/>
+	<testcase name="FR-013 the app references no other origin and pins a strict CSP" time="0.011870" classname="test" file="/home/runner/work/contoso-focus-quest/contoso-focus-quest/tests/unit/privacy.test.mjs"/>
+	<testcase name="FR-012 goals are marked from the day" time="0.000941" classname="test" file="/home/runner/work/contoso-focus-quest/contoso-focus-quest/tests/unit/report.test.mjs"/>
+	<testcase name="FR-012 at most three goals" time="0.000748" classname="test" file="/home/runner/work/contoso-focus-quest/contoso-focus-quest/tests/unit/report.test.mjs"/>
+	<testcase name="FR-005 fade plan: one star every N steps" time="0.000977" classname="test" file="/home/runner/work/contoso-focus-quest/contoso-focus-quest/tests/unit/rewards.test.mjs"/>
+	<testcase name="FR-005 no randomness in reward rules (constitution principle III)" time="0.006507" classname="test" file="/home/runner/work/contoso-focus-quest/contoso-focus-quest/tests/unit/rewards.test.mjs"/>
+	<testcase name="FR-006 swapping needs a grown-up and enough stars" time="0.000540" classname="test" file="/home/runner/work/contoso-focus-quest/contoso-focus-quest/tests/unit/rewards.test.mjs"/>
+	<testcase name="FR-006 reward validation" time="0.000827" classname="test" file="/home/runner/work/contoso-focus-quest/contoso-focus-quest/tests/unit/rewards.test.mjs"/>
+	<testcase name="FR-001 FR-002 only &quot;now&quot; and &quot;next&quot; are visible" time="0.001276" classname="test" file="/home/runner/work/contoso-focus-quest/contoso-focus-quest/tests/unit/routine.test.mjs"/>
+	<testcase name="FR-001 steps complete in order only" time="0.000862" classname="test" file="/home/runner/work/contoso-focus-quest/contoso-focus-quest/tests/unit/routine.test.mjs"/>
+	<testcase name="FR-002 the last step has no next step" time="0.000221" classname="test" file="/home/runner/work/contoso-focus-quest/contoso-focus-quest/tests/unit/routine.test.mjs"/>
+	<testcase name="FR-011 validation catches bad quests" time="0.000540" classname="test" file="/home/runner/work/contoso-focus-quest/contoso-focus-quest/tests/unit/routine.test.mjs"/>
+	<testcase name="FR-011 steps can be reordered" time="0.000196" classname="test" file="/home/runner/work/contoso-focus-quest/contoso-focus-quest/tests/unit/routine.test.mjs"/>
+	<testcase name="FR-008 check-in is due after the interval; 0 turns it off" time="0.000859" classname="test" file="/home/runner/work/contoso-focus-quest/contoso-focus-quest/tests/unit/session.test.mjs"/>
+	<testcase name="FR-008 answers are counted and never change stars" time="0.000436" classname="test" file="/home/runner/work/contoso-focus-quest/contoso-focus-quest/tests/unit/session.test.mjs"/>
+	<testcase name="FR-007 brain break due and moves rotate predictably" time="0.000154" classname="test" file="/home/runner/work/contoso-focus-quest/contoso-focus-quest/tests/unit/session.test.mjs"/>
+	<testcase name="FR-009 daily cap and minutes left" time="0.005331" classname="test" file="/home/runner/work/contoso-focus-quest/contoso-focus-quest/tests/unit/session.test.mjs"/>
+	<testcase name="FR-009 a sleeping device is not counted as screen time" time="0.000214" classname="test" file="/home/runner/work/contoso-focus-quest/contoso-focus-quest/tests/unit/session.test.mjs"/>
+	<testcase name="defaults: sounds off, check-in 5, break 15, cap 45, 1 step per star" time="0.001578" classname="test" file="/home/runner/work/contoso-focus-quest/contoso-focus-quest/tests/unit/store.test.mjs"/>
+	<testcase name="save, load and clear round-trip" time="0.001989" classname="test" file="/home/runner/work/contoso-focus-quest/contoso-focus-quest/tests/unit/store.test.mjs"/>
+	<testcase name="migrate fills gaps and rejects junk" time="0.000245" classname="test" file="/home/runner/work/contoso-focus-quest/contoso-focus-quest/tests/unit/store.test.mjs"/>
+	<testcase name="FR-003 fraction left shrinks with elapsed time" time="0.000993" classname="test" file="/home/runner/work/contoso-focus-quest/contoso-focus-quest/tests/unit/timer.test.mjs"/>
+	<testcase name="FR-003 pause freezes the timer and resume continues" time="0.000200" classname="test" file="/home/runner/work/contoso-focus-quest/contoso-focus-quest/tests/unit/timer.test.mjs"/>
+	<testcase name="FR-003 minutes round up with one second of tolerance" time="0.000143" classname="test" file="/home/runner/work/contoso-focus-quest/contoso-focus-quest/tests/unit/timer.test.mjs"/>
+	<testcase name="FR-003 a finished timer never goes negative" time="0.001864" classname="test" file="/home/runner/work/contoso-focus-quest/contoso-focus-quest/tests/unit/timer.test.mjs"/>
+	<testcase name="a built requirement with a runnable scenario passes" time="0.035835" classname="test" file="/home/runner/work/contoso-focus-quest/contoso-focus-quest/tests/unit/trace.test.mjs"/>
+	<testcase name="a built requirement without a runnable scenario fails" time="0.031267" classname="test" file="/home/runner/work/contoso-focus-quest/contoso-focus-quest/tests/unit/trace.test.mjs"/>
+	<testcase name="a planned requirement with only @wip scenarios passes, so a spec pull request can merge first" time="0.030857" classname="test" file="/home/runner/work/contoso-focus-quest/contoso-focus-quest/tests/unit/trace.test.mjs"/>
+	<testcase name="a planned requirement without a @wip scenario fails" time="0.029737" classname="test" file="/home/runner/work/contoso-focus-quest/contoso-focus-quest/tests/unit/trace.test.mjs"/>
+	<testcase name="a planned requirement that already has runnable scenarios fails until the marker is removed" time="0.030879" classname="test" file="/home/runner/work/contoso-focus-quest/contoso-focus-quest/tests/unit/trace.test.mjs"/>
+	<testcase name="the same FR number in two specs fails" time="0.030422" classname="test" file="/home/runner/work/contoso-focus-quest/contoso-focus-quest/tests/unit/trace.test.mjs"/>
+	<testcase name="a scenario tag for a requirement no spec defines fails" time="0.030392" classname="test" file="/home/runner/work/contoso-focus-quest/contoso-focus-quest/tests/unit/trace.test.mjs"/>
+	<!-- tests 38 -->
+	<!-- suites 0 -->
+	<!-- pass 38 -->
+	<!-- fail 0 -->
+	<!-- cancelled 0 -->
+	<!-- skipped 0 -->
+	<!-- todo 0 -->
+	<!-- duration_ms 411.347352 -->
+</testsuites>

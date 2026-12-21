@@ -1,0 +1,307 @@
+{
+  "generatedAt": "2026-12-21T01:09:26.963Z",
+  "requirements": [
+    {
+      "id": "FR-001",
+      "spec": "specs/001-focus-quest/spec.md",
+      "text": "The child view MUST show exactly one current step (\"Now\") of the selected quest, with a picture and a short text.",
+      "phase2": false,
+      "planned": false,
+      "scenarios": [
+        "features/one-step-at-a-time.feature › Only the current step and the next step are shown",
+        "features/one-step-at-a-time.feature › Finishing a step moves the next step into \"now\"",
+        "features/one-step-at-a-time.feature › The last step says it is the last one"
+      ],
+      "wip": [],
+      "unit": 3
+    },
+    {
+      "id": "FR-002",
+      "spec": "specs/001-focus-quest/spec.md",
+      "text": "The child view MUST show at most one upcoming step (\"Next\"), MUST NOT show later steps, and MUST say when a step is the last one.",
+      "phase2": false,
+      "planned": false,
+      "scenarios": [
+        "features/one-step-at-a-time.feature › Only the current step and the next step are shown",
+        "features/one-step-at-a-time.feature › Finishing a step moves the next step into \"now\"",
+        "features/one-step-at-a-time.feature › The last step says it is the last one"
+      ],
+      "wip": [],
+      "unit": 3
+    },
+    {
+      "id": "FR-003",
+      "spec": "specs/001-focus-quest/spec.md",
+      "text": "Steps with a duration MUST offer a visual timer that shows the time left as a shrinking picture and in words; pausing MUST freeze it and \"time's up\" MUST be a calm text message with no sound unless sounds are on.",
+      "phase2": false,
+      "planned": false,
+      "scenarios": [
+        "features/seeing-time.feature › The time picture shrinks as time passes",
+        "features/seeing-time.feature › Pausing freezes the time picture",
+        "features/seeing-time.feature › Time is up with a calm message and no alarm"
+      ],
+      "wip": [],
+      "unit": 5
+    },
+    {
+      "id": "FR-004",
+      "spec": "specs/001-focus-quest/spec.md",
+      "text": "Completing a step MUST give feedback within 1 second that names the step and the progress, and MUST award any earned star at once.",
+      "phase2": false,
+      "planned": false,
+      "scenarios": [
+        "features/praise-and-stars.feature › A finished step is praised by name and earns a star at once"
+      ],
+      "wip": [],
+      "unit": 1
+    },
+    {
+      "id": "FR-005",
+      "spec": "specs/001-focus-quest/spec.md",
+      "text": "Stars MUST be awarded deterministically, one star every N completed steps (N = 1-3, set by a grown-up); random, variable-ratio or mystery rewards MUST NOT be used.",
+      "phase2": false,
+      "planned": false,
+      "scenarios": [
+        "features/praise-and-stars.feature › Stars follow the fade plan a grown-up chose",
+        "features/praise-and-stars.feature › Stars follow the fade plan a grown-up chose",
+        "features/praise-and-stars.feature › Stars follow the fade plan a grown-up chose",
+        "features/praise-and-stars.feature › Stars follow the fade plan a grown-up chose",
+        "features/praise-and-stars.feature › Rewards never depend on chance"
+      ],
+      "wip": [],
+      "unit": 2
+    },
+    {
+      "id": "FR-006",
+      "spec": "specs/001-focus-quest/spec.md",
+      "text": "Rewards MUST be real-life privileges with a star cost (1-200) set by a grown-up; swapping stars MUST require the grown-up check, and a reward the child cannot afford MUST show the stars still needed and a disabled swap button.",
+      "phase2": false,
+      "planned": false,
+      "scenarios": [
+        "features/praise-and-stars.feature › A grown-up approves a swap",
+        "features/praise-and-stars.feature › Without a grown-up nothing is swapped",
+        "features/praise-and-stars.feature › A reward that costs more than Raka has cannot be swapped yet"
+      ],
+      "wip": [],
+      "unit": 3
+    },
+    {
+      "id": "FR-007",
+      "spec": "specs/001-focus-quest/spec.md",
+      "text": "The app MUST offer a one-minute movement break after a grown-up-set amount of focus time (off, 10, 15 or 20 minutes) and on request, and MUST return the child to the same step afterwards.",
+      "phase2": false,
+      "planned": false,
+      "scenarios": [
+        "features/brain-breaks.feature › A movement break is offered after 10 minutes of focus",
+        "features/brain-breaks.feature › The break shows a move and a one-minute timer, then returns to the same step",
+        "features/brain-breaks.feature › Raka can take a break at any time"
+      ],
+      "wip": [],
+      "unit": 2
+    },
+    {
+      "id": "FR-008",
+      "spec": "specs/001-focus-quest/spec.md",
+      "text": "During focus steps the app MUST ask \"Am I on task?\" at a grown-up-set interval (off, 3, 5 or 10 minutes) with three answers that are counted for the grown-up and MUST NOT change stars.",
+      "phase2": false,
+      "planned": false,
+      "scenarios": [
+        "features/am-i-on-task.feature › A check-in appears during a focus step",
+        "features/am-i-on-task.feature › Every answer is counted and none costs stars",
+        "features/am-i-on-task.feature › Every answer is counted and none costs stars",
+        "features/am-i-on-task.feature › Every answer is counted and none costs stars"
+      ],
+      "wip": [],
+      "unit": 3
+    },
+    {
+      "id": "FR-009",
+      "spec": "specs/001-focus-quest/spec.md",
+      "text": "The app MUST provide natural stopping points: a finished quest suggests an off-screen activity, and a daily screen-time limit set by a grown-up ends child mode for the day; there MUST be no autoplay or endless content.",
+      "phase2": false,
+      "planned": false,
+      "scenarios": [
+        "features/stopping-points.feature › Finishing a quest suggests a break from the screen",
+        "features/stopping-points.feature › The daily screen-time limit ends the session kindly"
+      ],
+      "wip": [],
+      "unit": 3
+    },
+    {
+      "id": "FR-010",
+      "spec": "specs/001-focus-quest/spec.md",
+      "text": "Grown-up mode MUST be behind a grown-up check and MUST show today's progress per quest, stars, check-in counts, breaks, screen minutes and a 7-day star chart.",
+      "phase2": false,
+      "planned": false,
+      "scenarios": [
+        "features/grown-up-mode.feature › Grown-up mode stays locked after a wrong answer",
+        "features/grown-up-mode.feature › The dashboard shows today's progress"
+      ],
+      "wip": [],
+      "unit": 0
+    },
+    {
+      "id": "FR-011",
+      "spec": "specs/001-focus-quest/spec.md",
+      "text": "Grown-ups MUST be able to edit quests (name, 1-12 steps, text up to 60 characters, 1-60 minutes, picture, focus flag, order) and rewards; invalid input MUST be rejected with an explanation.",
+      "phase2": false,
+      "planned": false,
+      "scenarios": [
+        "features/grown-up-mode.feature › A grown-up adds a step to a quest",
+        "features/grown-up-mode.feature › Minutes must be sensible"
+      ],
+      "wip": [],
+      "unit": 3
+    },
+    {
+      "id": "FR-012",
+      "spec": "specs/001-focus-quest/spec.md",
+      "text": "The app MUST produce a printable daily report card with up to 3 goals marked from today's data and an empty teacher column, and MUST NOT send it anywhere.",
+      "phase2": false,
+      "planned": false,
+      "scenarios": [
+        "features/report-card.feature › Goals are marked from today's progress",
+        "features/report-card.feature › A card has no more than three goals"
+      ],
+      "wip": [],
+      "unit": 3
+    },
+    {
+      "id": "FR-013",
+      "spec": "specs/001-focus-quest/spec.md",
+      "text": "Phase 1 MUST store all data only on the device, make no request to any other origin, and enforce a Content-Security-Policy that blocks other origins.",
+      "phase2": false,
+      "planned": false,
+      "scenarios": [
+        "features/privacy.feature › Nothing leaves the device"
+      ],
+      "wip": [],
+      "unit": 2
+    },
+    {
+      "id": "FR-014",
+      "spec": "specs/001-focus-quest/spec.md",
+      "text": "The only personal data stored MUST be a nickname (letters only, up to 20 characters); the app MUST NOT ask for or store age, birth date, diagnosis, medication, school, contact details, photos, voice or location.",
+      "phase2": false,
+      "planned": false,
+      "scenarios": [
+        "features/privacy.feature › Only a nickname is kept",
+        "features/privacy.feature › Only a nickname is kept",
+        "features/privacy.feature › Only a nickname is kept",
+        "features/privacy.feature › Only a nickname is kept",
+        "features/privacy.feature › The stored data has no health, contact or location fields"
+      ],
+      "wip": [],
+      "unit": 2
+    },
+    {
+      "id": "FR-015",
+      "spec": "specs/001-focus-quest/spec.md",
+      "text": "Grown-ups MUST be able to view, download and delete all stored data, and daily history older than 30 days MUST be removed automatically. The sample-data demo (`?demo=1`) MUST keep its data separate and MUST NOT read, change or delete a family's own data on the same device.",
+      "phase2": false,
+      "planned": false,
+      "scenarios": [
+        "features/privacy.feature › The demo never touches a family's own data",
+        "features/privacy.feature › A grown-up deletes everything"
+      ],
+      "wip": [],
+      "unit": 2
+    },
+    {
+      "id": "FR-016",
+      "spec": "specs/001-focus-quest/spec.md",
+      "text": "Calm mode and the system \"reduce motion\" setting MUST stop all animation, nothing may flash, and sounds MUST be off by default.",
+      "phase2": false,
+      "planned": false,
+      "scenarios": [
+        "features/calm-and-accessible.feature › Calm mode turns movement off",
+        "features/calm-and-accessible.feature › Sounds start switched off"
+      ],
+      "wip": [],
+      "unit": 0
+    },
+    {
+      "id": "FR-017",
+      "spec": "specs/001-focus-quest/spec.md",
+      "text": "Main screens MUST have no serious or critical WCAG 2.2 AA violations found by axe-core, and child controls MUST be at least 44 x 44 px.",
+      "phase2": false,
+      "planned": false,
+      "scenarios": [
+        "features/calm-and-accessible.feature › Main screens have no serious accessibility problems",
+        "features/calm-and-accessible.feature › Main screens have no serious accessibility problems",
+        "features/calm-and-accessible.feature › Main screens have no serious accessibility problems",
+        "features/calm-and-accessible.feature › Main screens have no serious accessibility problems",
+        "features/calm-and-accessible.feature › Main screens have no serious accessibility problems",
+        "features/calm-and-accessible.feature › Main screens have no serious accessibility problems",
+        "features/calm-and-accessible.feature › Main screens have no serious accessibility problems"
+      ],
+      "wip": [],
+      "unit": 0
+    },
+    {
+      "id": "FR-018",
+      "spec": "specs/001-focus-quest/spec.md",
+      "text": "All text MUST be available in English and Bahasa Indonesia, selectable by a grown-up.",
+      "phase2": false,
+      "planned": false,
+      "scenarios": [
+        "features/languages.feature › A grown-up switches the app to Bahasa Indonesia",
+        "features/languages.feature › Every English text has an Indonesian translation"
+      ],
+      "wip": [],
+      "unit": 3
+    },
+    {
+      "id": "FR-019",
+      "spec": "specs/001-focus-quest/spec.md",
+      "text": "No text in the app may claim to diagnose, treat, cure or improve ADHD or attention, and grown-up screens MUST show a disclaimer.",
+      "phase2": false,
+      "planned": false,
+      "scenarios": [
+        "features/honest-claims.feature › No text claims to diagnose, treat or cure ADHD",
+        "features/honest-claims.feature › Grown-ups see the disclaimer"
+      ],
+      "wip": [],
+      "unit": 3
+    },
+    {
+      "id": "FR-020",
+      "spec": "specs/001-focus-quest/spec.md",
+      "text": "(Phase 2) Signed-in parents MAY sync quests, rewards and daily counts across devices; children MUST NOT have accounts; guardian consent MUST be recorded; cloud daily records MUST expire after 30 days.",
+      "phase2": true,
+      "planned": false,
+      "scenarios": [],
+      "wip": [
+        "features/phase2/family-sync.feature › A parent syncs quests to a second device",
+        "features/phase2/family-sync.feature › Daily counts are deleted after the retention period"
+      ],
+      "unit": 0
+    },
+    {
+      "id": "FR-021",
+      "spec": "specs/001-focus-quest/spec.md",
+      "text": "(Phase 2) A grown-up-only AI helper MAY suggest a 3-7 step breakdown with minutes using structured output; it MUST NOT receive the child's nickname, MUST decline medical questions and MUST save nothing until the grown-up accepts.",
+      "phase2": true,
+      "planned": false,
+      "scenarios": [],
+      "wip": [
+        "features/phase2/routine-helper.feature › A grown-up gets a picture-step breakdown suggestion",
+        "features/phase2/routine-helper.feature › The helper declines medical questions"
+      ],
+      "unit": 0
+    },
+    {
+      "id": "FR-022",
+      "spec": "specs/001-focus-quest/spec.md",
+      "text": "(Phase 2) Read-aloud MAY use neural voices in both languages through short-lived tokens issued by the API; no key may reach the browser.",
+      "phase2": true,
+      "planned": false,
+      "scenarios": [],
+      "wip": [
+        "features/phase2/neural-voice.feature › A step is read aloud in Bahasa Indonesia"
+      ],
+      "unit": 0
+    }
+  ],
+  "problems": []
+}

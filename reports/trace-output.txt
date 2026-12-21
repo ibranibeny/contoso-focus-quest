@@ -1,0 +1,6 @@
+
+> contoso-focus-quest@1.0.0 trace
+> node scripts/trace.mjs
+
+Traceability: 22 requirements in 1 spec(s) (19 built, 0 planned, 3 phase 2), 54 runnable scenario links, 5 @wip links.
+No gaps.

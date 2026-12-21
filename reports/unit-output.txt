@@ -1,0 +1,46 @@
+✔ FR-018 every English key exists in Bahasa Indonesia and vice versa (2.101612ms)
+✔ FR-018 placeholders are filled (0.276995ms)
+✔ FR-019 no text claims to diagnose, treat or cure ADHD (1.197532ms)
+✔ FR-019 the guard does catch a claim (0.173149ms)
+✔ FR-014 nickname keeps letters only and at most 20 characters (2.816095ms)
+✔ FR-014 the initial state contains no forbidden fields (1.20267ms)
+✔ FR-015 history older than 30 days is pruned (0.382062ms)
+✔ FR-013 the app references no other origin and pins a strict CSP (11.870471ms)
+✔ FR-012 goals are marked from the day (0.940739ms)
+✔ FR-012 at most three goals (0.74823ms)
+✔ FR-005 fade plan: one star every N steps (0.977424ms)
+✔ FR-005 no randomness in reward rules (constitution principle III) (6.506581ms)
+✔ FR-006 swapping needs a grown-up and enough stars (0.540319ms)
+✔ FR-006 reward validation (0.826908ms)
+✔ FR-001 FR-002 only "now" and "next" are visible (1.27561ms)
+✔ FR-001 steps complete in order only (0.861519ms)
+✔ FR-002 the last step has no next step (0.22056ms)
+✔ FR-011 validation catches bad quests (0.539969ms)
+✔ FR-011 steps can be reordered (0.196474ms)
+✔ FR-008 check-in is due after the interval; 0 turns it off (0.859447ms)
+✔ FR-008 answers are counted and never change stars (0.436253ms)
+✔ FR-007 brain break due and moves rotate predictably (0.154211ms)
+✔ FR-009 daily cap and minutes left (5.331296ms)
+✔ FR-009 a sleeping device is not counted as screen time (0.21368ms)
+✔ defaults: sounds off, check-in 5, break 15, cap 45, 1 step per star (1.577842ms)
+✔ save, load and clear round-trip (1.989178ms)
+✔ migrate fills gaps and rejects junk (0.245046ms)
+✔ FR-003 fraction left shrinks with elapsed time (0.992666ms)
+✔ FR-003 pause freezes the timer and resume continues (0.199839ms)
+✔ FR-003 minutes round up with one second of tolerance (0.142984ms)
+✔ FR-003 a finished timer never goes negative (1.863745ms)
+✔ a built requirement with a runnable scenario passes (35.834788ms)
+✔ a built requirement without a runnable scenario fails (31.266739ms)
+✔ a planned requirement with only @wip scenarios passes, so a spec pull request can merge first (30.857345ms)
+✔ a planned requirement without a @wip scenario fails (29.737423ms)
+✔ a planned requirement that already has runnable scenarios fails until the marker is removed (30.878543ms)
+✔ the same FR number in two specs fails (30.422285ms)
+✔ a scenario tag for a requirement no spec defines fails (30.392264ms)
+ℹ tests 38
+ℹ suites 0
+ℹ pass 38
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 411.347352
